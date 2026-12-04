@@ -392,10 +392,23 @@ function wa(id){
   if(ps.easy) pl.push(`Easypaisa: ${ps.easy}${ps.title?` (${ps.title})`:''}`);
   if(ps.bank) pl.push(`Bank Account${ps.bankName?` (${ps.bankName})`:''}: ${ps.bank}${ps.title?` (${ps.title})`:''}`);
   if(ps.iban) pl.push(`IBAN: ${ps.iban}`);
-  const msg=`Assalam o Alaikum ${c.name}, ${brand()} ki taraf se yaad dehani: ${mlabel(m)} ka Rs. ${x.rem||c.bill} baqaya hai. Meherbani karke bill ada kar dein.${pl.length?`
-Payment:
+  const msg=`Assalam-o-Alaikum!
+
+${brand()}
+
+Dear Valued Customer,
+
+This is a friendly reminder that your ${mlabel(m)} Internet Bill of Rs. ${x.rem||c.bill} is due.
+
+We kindly request you to clear your outstanding bill as soon as possible to ensure uninterrupted internet services.
+
+Payment Details:${pl.length?`
 `+pl.join('\n'):''}
-Shukriya.`;
+
+Thank you for your cooperation and for choosing ${brand()}.
+
+Best Regards,
+${brand()}`;
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
 }
 
@@ -449,7 +462,30 @@ function showRec(id){
   if(rps.easy) rpl.push(`Easypaisa: ${rps.easy}`);
   if(rps.bank) rpl.push(`Bank${rps.bankName?` (${rps.bankName})`:''}: ${rps.bank}`);
   if(rps.iban) rpl.push(`IBAN: ${rps.iban}`);
-  recMsg=`*${brand()} - Raseed*\nNaam: ${c.name}\nMuhalla: ${c.area}\nMahina: ${mlabel(m)}\n`+(p.last?`Is dafa mili: Rs. ${p.last}\n`:'')+`Total diya: Rs. ${x.paid} / ${x.total}\nBaqaya: Rs. ${x.rem}\n${c.exp?'Expire date: '+fd(c.exp)+'\n':''}Tareekh: ${p.date}\nWasool karne wala: ${p.worker}${rpl.length?`\nPayment: `+rpl.join(', '):''}\nShukriya!`;
+  recMsg=`🌐 ${brand()}
+
+🧾 PAYMENT RECEIPT
+
+Assalam-o-Alaikum Dear Customer!
+
+We are pleased to inform you that your internet bill payment has been successfully received.
+
+Payment Details:
+
+Customer Name: ${c.name}
+Month: ${mlabel(m)}
+Bill Amount: Rs. ${x.total}
+Payment Status: ${x.rem===0?'PAID ✅':'Partial'}
+Payment Date: ${p.date}
+Baqaya: Rs. ${x.rem}
+Wasool karne wala: ${p.worker}${rpl.length?`
+Payment: `+rpl.join(', '):''}
+
+Thank you for your timely payment and for choosing ${brand()}.
+
+We appreciate your trust!
+
+Best Regards, ${brand()}`;
   recPh=c.phone||'';$('recT').textContent=recMsg;$('recWa').style.display=recPh?'block':'none';openM('recM');
 }
 function recWa(){let ph=recPh.replace(/\D/g,'');if(ph[0]==='0')ph='92'+ph.slice(1);window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(recMsg),'_blank')}
