@@ -257,7 +257,7 @@ function fillAreas(){
   $('areaF').value=areas.includes(old)?old:'All';
 }
 const nm=m=>{let y=+m.slice(0,4),n=+m.slice(5)+1;if(n>12){n=1;y++}return y+'-'+p2(n)};
-function carry(c,m){const s=c.pm||(c.since&&c.since>'2026-10'?c.since:'2026-10');if(m<s)return 0;let b=c.pm?(c.prev||0):0,k=s;for(let i=0;i<60&&k<m;i++){const p=pays[k+'_'+c.id];b+=(c.status==='Band'?0:c.bill)-(p?p.paid:0);k=nm(k)}return b}
+function carry(c,m){const s=c.pm||(c.since&&c.since>'2026-10'?c.since:'2026-10');if(m<s)return 0;let b=c.pm?(c.prev||0):0,k=s;for(let i=0;i<60&&k<m;i++){const p=pays[k+'_'+c.id];b+=(c.status==='Band'?0:((p&&p.bill)?p.bill:c.bill))-(p?p.paid:0);k=nm(k)}return b}
 function st(c,m){const p=pays[m+'_'+c.id],paid=p?p.paid:0,cr=carry(c,m),total=c.bill+cr;return{p,paid,carry:cr,total,rem:Math.max(total-paid,0),s:paid>=total?'Paid':paid>0?'Partial':'Unpaid'}}
 
 function fillOwn(){
@@ -364,7 +364,7 @@ function saveCust(){
   if(!name||!(bill>0))return alert('Naam aur bill dono likhein');
   const o={name,phone:$('cPhone').value.trim(),area:$('cArea').value,pkg:$('cPkg').value.trim(),bill,since:$('cSince').value,status:$('cStat').value,exp:$('cExp').value,prev:+$('cPrev').value||0,conn:+$('cConn').value||0};
   let c;
-  if(editId){c=custs.find(x=>x.id===editId);o.pm=o.prev?(c.prev===o.prev&&c.pm?c.pm:$('month').value):'';Object.assign(c,o)}else{c={id:Date.now(),...o,own:curUser.scope,pm:o.prev?$('month').value:''};custs.push(c)}
+  if(editId){c=custs.find(x=>x.id===editId);if((+c.bill||0)!==o.bill){o.prev=carry(c,$('month').value);o.pm=$('month').value}else{o.pm=o.prev?(c.prev===o.prev&&c.pm?c.pm:$('month').value):(c.pm||'')}Object.assign(c,o)}else{c={id:Date.now(),...o,own:curUser.scope,pm:o.prev?$('month').value:''};custs.push(c)}
   qCust(c);closeM();render();sync();
 }
 function addArea(){
@@ -500,7 +500,7 @@ async function loadSheet(){
     if(!j.custs.length&&custs.length&&curUser.role==='owner'){bar('Sheet khali hai, phone ka data rakha gaya','#e8a317','#000',3500);return}
     custs=j.custs.map(c=>({id:+c.id,name:String(c.name),phone:String(c.phone||''),area:String(c.area||''),pkg:String(c.pkg||''),bill:+c.bill,status:c.status==='Band'?'Band':'Active',since:String(c.since||''),exp:String(c.exp||''),prev:+c.prev||0,pm:String(c.pm||''),own:String(c.own||'owner'),conn:+c.conn||0}));
     const ids=new Set(custs.map(c=>c.id)),oldp=pays;pays={};
-    j.pays.forEach(p=>{const id=p.key.split('_')[1];if(ids.has(+id)&&+p.paid>0)pays[p.key]={paid:+p.paid,date:String(p.date||''),worker:String(p.worker||''),ext:(oldp[p.key]||{}).ext,extn:(oldp[p.key]||{}).extn}});
+    j.pays.forEach(p=>{const id=p.key.split('_')[1];if(ids.has(+id)&&+p.paid>0)pays[p.key]={paid:+p.paid,bill:+p.bill||0,date:String(p.date||''),worker:String(p.worker||''),ext:(oldp[p.key]||{}).ext,extn:(oldp[p.key]||{}).extn}});
     if(j.exps) exps=j.exps.filter(e=>curUser.role==='owner'||String(e.worker||'')===curUser.scope).map(e=>({id:String(e.id),date:String(e.date||''),what:String(e.what),amt:+e.amt||0,worker:String(e.worker||'')})); S('si_exp',exps);
     custs.forEach(c=>{if(c.area&&!areas.includes(c.area))areas.push(c.area)});
     S('si_custs',custs);S('si_pays',pays);S('si_areas',areas);
