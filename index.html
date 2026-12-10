@@ -287,7 +287,7 @@ function render(){
     const exp=c.status!=='Band'&&!!c.exp&&c.exp<today();if(exp)exN++;
     if(c.since&&c.since>m&&f!=='Expired')return;
     const x=st(c,m),band=c.status==='Band';
-    if(!band){tot+=x.total;col+=Math.min(x.paid,x.total);cnt[x.s]++}
+    if(!band){const fee=(c.since===m)?(+c.conn||0):0;tot+=x.total+fee;col+=Math.min(x.paid,x.total)+fee;cnt[x.s]++}
     if(!(c.name.toLowerCase().includes(t)||(c.phone||'').includes(t)))return;
     if(curUser.role==='owner'&&o!=='All'&&(c.own||'owner')!==o)return;
     if(a!=='All'&&c.area!==a)return;if(f==='Band'?!band:f==='Expired'?!exp:f==='Due'?(band||!(exp||x.s!=='Paid')):(f!=='All'&&(band||f!==x.s)))return;
