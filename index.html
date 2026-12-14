@@ -178,7 +178,7 @@ const now=()=>{const d=new Date();return p2(d.getDate())+'-'+p2(d.getMonth()+1)+
 let areas=L('si_areas',[]),custs=L('si_custs',[]),pays=L('si_pays',{}),q=L('si_q',[]),cur=null,editId=null,syncing=false,exps=L('si_exp',[]);
 let curUser={u:'owner',role:'owner',scope:'owner',name:'Owner'}, curKey='', allUsers=[];
 let noticeTxt=L('si_notice','');
-function applyNotice(t){ if(t!==undefined){noticeTxt=String(t||'');S('si_notice',noticeTxt)} const el=$('ticker'); if(!el)return; if(noticeTxt.trim()){el.style.display='block';$('tickerIn').textContent='📢 '+noticeTxt.trim()+'   •   📢 '+noticeTxt.trim();$('tickerIn').style.animationDuration=Math.max(10,noticeTxt.length/3)+'s'}else el.style.display='none'; const sn=$('sNotice'); if(sn&&document.activeElement!==sn)sn.value=noticeTxt; }
+function applyNotice(t){ if(t!==undefined){noticeTxt=String(t||'');S('si_notice',noticeTxt)} const el=$('ticker'); if(!el)return; if(noticeTxt.trim()){el.style.display='block';$('tickerIn').textContent='📢 '+noticeTxt.trim()+'   •   📢 '+noticeTxt.trim();$('tickerIn').style.animationDuration=Math.max(12,noticeTxt.length/2.5)+'s'}else el.style.display='none'; const sn=$('sNotice'); if(sn&&document.activeElement!==sn)sn.value=noticeTxt; }
 // pure helpers (testable)
 function matchNames(list,t){t=String(t||'').trim().toLowerCase();if(!t)return[];return list.filter(c=>c.name.toLowerCase().includes(t)).sort((a,b)=>{const pa=a.name.toLowerCase().startsWith(t)?0:1,pb=b.name.toLowerCase().startsWith(t)?0:1;return pa-pb||a.name.localeCompare(b.name)}).slice(0,8)}
 function dupFind(list,name){const n=String(name||'').trim().toLowerCase();return n?list.find(c=>c.name.trim().toLowerCase()===n):undefined}
