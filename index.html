@@ -358,7 +358,7 @@ function custOpen(id){
   $('cName').value=c.name||'';$('cPhone').value=c.phone||'';$('cPkg').value=c.pkg||'';$('cBill').value=c.bill||'';
   $('cSince').value=c.since||(id?'':$('month').value);$('cStat').value=c.status||'Active';$('cExp').value=c.exp||'';$('cPrev').value=c.prev||'';$('cConn').value=c.conn||'';if(c.area)$('cArea').value=c.area;openM('custM');
 }
-function qCust(c,del){q.push({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',own:curUser.scope,conn:c.conn||0,del:del?1:0});S('si_q',q);S('si_custs',custs)}
+function qCust(c,del){q.push({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',own:c.own||curUser.scope,conn:c.conn||0,del:del?1:0});S('si_q',q);S('si_custs',custs)}
 function saveCust(){
   const name=$('cName').value.trim(),bill=+$('cBill').value;
   if(!name||!(bill>0))return alert('Naam aur bill dono likhein');
