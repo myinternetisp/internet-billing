@@ -797,6 +797,7 @@ function renderTasks(force){ updateTaskBadge(); const el=$('taskBody'); if(!el)r
     <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
       ${t.type==='complaint'?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="taskWa('${t.id}')">📲 Jawab bhejein</button> `:''}<button class="btn" style="padding:5px 9px;flex:none" onclick="taskReopen('${t.id}')">Dobara kholein</button>`
     :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}
+    <button class="btn" style="padding:5px 9px;flex:none" onclick="groupWa('${t.id}')">👥 Group mein bhejein</button>
     ${curUser.role!=='worker'?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}
     ${!isDone&&curUser.role!=='worker'?`<br><label style="font-size:12px;color:#556">Worker ko dein:</label> <select onchange="assignTask('${t.id}',this.value)" style="max-width:220px">${workerOpts(t.worker||'')}</select>`:''}</div>`;
   h+=`<div class="wasArea">Baqi kaam - ${open.length}</div>`+(open.map(t=>row(t,false)).join('')||'<div style="color:#777;padding:8px">Koi baqi kaam nahi 🎉</div>');
@@ -826,6 +827,9 @@ function workerWa(t){ const u=allUsers.find(x=>x.username===t.worker);
   if(!ph){ alert('Worker '+(u?u.name:t.worker)+' ka mobile number nahi dala hua, is liye WhatsApp message nahi gaya.\n\nComplaint save ho gayi hai. Pehle Menu > Worker banayein mein us worker ka number dal kar save karein, phir complaint par worker dobara chunein to message chala jayega.'); return false; }
   if(ph[0]==='0')ph='92'+ph.slice(1);
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(workerWaMsg(t)),'_blank'); return true; }
+function groupWa(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
+  // Group ka link message nahi bhejta; wa.me share se WhatsApp contact/group chunne deta hai
+  window.open('https://wa.me/?text='+encodeURIComponent(workerWaMsg(t)),'_blank'); }
 async function addWorker(){ const un=$('wUser').value.trim().toLowerCase(),nm=$('wName').value.trim(),pw=$('wPw').value;
   if(!un||!nm||!pw)return alert('Username, naam aur password likhein');
   const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role:'worker',bill:$('wBill').checked?1:0,phone:$('wPhone').value.trim(),hash:String(H('sisp|'+pw))})});
