@@ -228,6 +228,7 @@ let curUser={u:'owner',role:'owner',scope:'owner',name:'Owner',bill:1}, curKey='
 let stocks=L('si_stock',[]),poles=L('si_poles',[]),tasks=L('si_tasks',[]),rates=L('si_rates',[]),taskSig='',polePhotoTmp='',liveTimer=null,wakeLock=null;
 let noticeTxt=L('si_notice','');
 let panelTick=L('si_panels',[]); // owner: jin panel/sub-dealer ko tick kiya, sirf un ki shikayat saamne
+let poleTick=L('si_polesubs',[]); // owner: jin sub-dealer ko mere pole bhi dikhane hain
 let myTaskIds=L('si_my_tasks',[]); // owner ne khud jo shikayat/kaam add kiya, woh hamesha nazar aaye (tick ho ya na ho)
 function daysLeft(exp,td){ if(!exp)return null; const a=Date.parse(exp+'T00:00:00Z'),b=Date.parse((td||today())+'T00:00:00Z'); return Math.round((a-b)/86400000); }
 function applySubExp(){ const el=$('subExp'); if(!el)return;
@@ -272,8 +273,8 @@ function clearUserCache(u){
   const prev=localStorage.getItem('si_user');
   if(prev && prev!==u){
     // Dusra user login kar raha hai - pehle user ka phone mein save data hata dein, warna us ke customers dikhen ge
-    ['si_custs','si_pays','si_areas','si_exp','si_q','si_stock','si_poles','si_tasks','si_rates','si_panels','si_my_tasks'].forEach(k=>localStorage.removeItem(k));
-    custs=[]; pays={}; areas=[]; exps=[]; q=[]; stocks=[]; poles=[]; tasks=[]; rates=[]; panelTick=[]; myTaskIds=[];
+    ['si_custs','si_pays','si_areas','si_exp','si_q','si_stock','si_poles','si_tasks','si_rates','si_panels','si_polesubs','si_my_tasks'].forEach(k=>localStorage.removeItem(k));
+    custs=[]; pays={}; areas=[]; exps=[]; q=[]; stocks=[]; poles=[]; tasks=[]; rates=[]; panelTick=[]; poleTick=[]; myTaskIds=[];
   }
   localStorage.setItem('si_user',u);
 }
@@ -308,7 +309,7 @@ async function openAdmin(){
     <button class="btn" style="padding:4px 8px" onclick="setSubExp('${esc(u.username)}')">Expiry set karein</button>
     <button class="btn g" style="padding:4px 8px" onclick="extendSubExp('${esc(u.username)}',30)">✅ Active karein (+30 din)</button>
     ${u.exp?`<button class="btn x" style="padding:4px 8px" onclick="clearSubExp('${esc(u.username)}')">Expiry khatam</button>`:''}</div>`:'';
-    return `<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}${u.role==='worker'?` <button class="btn" style="padding:4px 8px" onclick="toggleBill('${esc(u.username)}',${u.bill?0:1})">Billing: ${u.bill?'ON':'OFF'}</button>`:''}${expLine}</div>`}).join('')||'<div>Abhi koi sub-dealer nahi</div>';
+    return `<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}${u.role==='worker'?` <button class="btn" style="padding:4px 8px" onclick="toggleBill('${esc(u.username)}',${u.bill?0:1})">Billing: ${u.bill?'ON':'OFF'}</button>`:''}${expLine}${u.role==='sub'?`<label class="chk" style="padding:5px 2px"><input type="checkbox" ${poleTick.includes(u.username)?'checked':''} onchange="togglePoleTick('${esc(u.username)}',this.checked)"> 🗼 Pole dikhayein (mere pole is ko bhi nazar ayen)</label>`:''}</div>`}).join('')||'<div>Abhi koi sub-dealer nahi</div>';
   openM('adminM');
 }
 async function addSub(){
@@ -361,7 +362,7 @@ async function saveSettings(){
   ps.iban=$('sIban').value.trim()||ps.iban; ps.title=$('sTitle').value.trim()||ps.title;
   S('si_pay_'+curUser.u,ps);
   const payload={u:curUser.u,k:curKey,act:'setsettings',comp:ps.comp,jazz:ps.jazz,easy:ps.easy,bankName:ps.bankName,bank:ps.bank,iban:ps.iban,title:ps.title};
-  if(curUser.role==='owner'){payload.notice=$('sNotice').value.trim();applyNotice(payload.notice);payload.panels=panelTick.join(',')}
+  if(curUser.role==='owner'){payload.notice=$('sNotice').value.trim();applyNotice(payload.notice);payload.panels=panelTick.join(',');payload.poleSubs=poleTick.join(',')}
   try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); }catch(e){}
   if($('sPw').value){
     const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setpw',hash:String(H('sisp|'+$('sPw').value))})});
@@ -659,6 +660,12 @@ async function togglePanel(un,on){ panelTick=on?[...new Set([...panelTick,un])]:
   const ps=paySet();
   try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setsettings',comp:ps.comp,jazz:ps.jazz,easy:ps.easy,bankName:ps.bankName,bank:ps.bank,iban:ps.iban,title:ps.title,notice:noticeTxt,panels:panelTick.join(',')})}); }catch(e){}
 }
+async function togglePoleTick(un,on){ poleTick=on?[...new Set([...poleTick,un])]:poleTick.filter(x=>x!==un); S('si_polesubs',poleTick);
+  const ps=paySet();
+  try{ const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setsettings',comp:ps.comp,jazz:ps.jazz,easy:ps.easy,bankName:ps.bankName,bank:ps.bank,iban:ps.iban,title:ps.title,notice:noticeTxt,panels:panelTick.join(','),poleSubs:poleTick.join(',')})});
+    const j=await r.json(); bar(j.ok?(on?un+' ko mere pole dikhenge ✓':un+' ko mere pole nahi dikhenge'):'Pole tick save nahi hua','#1f9d55','#fff',3000);
+  }catch(e){ bar('Pole tick save nahi hua, net check karein','#d93a3a','#fff',4000); }
+}
 function updateTaskBadge(){ const n=tasks.filter(t=>t.status!=='done'&&taskVis(t)).length; const b=$('taskBadge'); if(b){b.style.display=n?'inline-block':'none';b.textContent=n;} }
 function qItem(it){ q.push(it); S('si_q',q); sync(); }
 function locSave(id){ const c=custs.find(x=>x.id===id); if(!navigator.geolocation)return alert('Phone location nahi de raha');
@@ -689,7 +696,7 @@ function renderPoles(){ $('poleBody').innerHTML=poles.map(x=>{const cs=custs.fil
   return `<div class="taskRow"><b>${esc(x.name)}</b>${x.area?' | '+esc(x.area):''} | Customer: <b>${cs.length}</b>${curUser.role==='owner'?' <small>('+esc(x.own)+')</small>':''}
   ${x.photo?`<br><img src="${x.photo}" style="max-width:100%;border-radius:8px;margin-top:6px">`:''}
   ${cs.length?'<br><small>'+cs.map(c=>esc(c.name)).join(', ')+'</small>':''}
-  <br><button class="btn r" style="padding:4px 9px;flex:none" onclick="delPole('${x.id}')">Delete</button></div>`}).join('')||'<div style="color:#777;padding:10px">Abhi koi pole nahi</div>'; }
+  ${(curUser.role==='owner'||x.own===curUser.scope)?`<br><button class="btn r" style="padding:4px 9px;flex:none" onclick="delPole('${x.id}')">Delete</button>`:''}</div>`}).join('')||'<div style="color:#777;padding:10px">Abhi koi pole nahi</div>'; }
 function addPole(){ const name=$('poName').value.trim(); if(!name)return alert('Pole ka naam likhein, misal MZ1-P1');
   const it={id:String(Date.now()),name,area:$('poArea').value.trim(),photo:polePhotoTmp,own:curUser.scope}; poles.push(it); S('si_poles',poles);
   qItem({t:'pole',...it}); polePhotoTmp='';$('poName').value='';$('poArea').value='';$('poPhoto').value=''; renderPoles(); }
@@ -807,7 +814,7 @@ async function loadSheet(silent){
     if('exp' in j){curUser.exp=j.exp||'';applySubExp()}
     if(j.users){ allUsers=j.users; if(modalOpen('taskM'))fillTaskForm(); }
     if('notice' in j) applyNotice(j.notice||'');
-    if(j.setting){ if(curUser.role==='owner'&&j.setting.panels!==undefined&&!taskFormBusy()){panelTick=String(j.setting.panels||'').split(',').map(x=>x.trim()).filter(Boolean);S('si_panels',panelTick);} const ps=paySet(); const stg={...j.setting}; delete stg.panels; Object.assign(ps, stg); S('si_pay_'+curUser.u, ps); if(!modalOpen('setM')){ $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; } applyBrand(); }
+    if(j.setting){ if(curUser.role==='owner'&&j.setting.panels!==undefined&&!taskFormBusy()){panelTick=String(j.setting.panels||'').split(',').map(x=>x.trim()).filter(Boolean);S('si_panels',panelTick);} const ps=paySet(); const stg={...j.setting}; if(curUser.role==='owner'&&j.setting.poleSubs!==undefined){poleTick=String(j.setting.poleSubs||'').split(',').map(x=>x.trim()).filter(Boolean);S('si_polesubs',poleTick);} delete stg.panels; delete stg.poleSubs; Object.assign(ps, stg); S('si_pay_'+curUser.u, ps); if(!modalOpen('setM')){ $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; } applyBrand(); }
     if(!j.custs.length&&custs.length&&curUser.role==='owner'){bar('Sheet khali hai, phone ka data rakha gaya','#e8a317','#000',3500);return}
     custs=j.custs.map(c=>({id:+c.id,name:String(c.name),phone:String(c.phone||''),area:String(c.area||''),pkg:String(c.pkg||''),bill:+c.bill,status:c.status==='Band'?'Band':'Active',since:String(c.since||''),exp:String(c.exp||''),prev:+c.prev||0,pm:String(c.pm||''),own:String(c.own||'owner'),conn:+c.conn||0,loc:String(c.loc||''),pole:String(c.pole||'')}));
     const ids=new Set(custs.map(c=>c.id)),oldp=pays;pays={};
