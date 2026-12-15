@@ -29,8 +29,10 @@ label{font-size:12px;font-weight:700;color:#556}
 .bs.Unpaid{background:#d93a3a}.bs.Partial{background:#e8a317}.bs.Paid{background:#1f9d55}
 .wa{border:0;background:#25d366;border-radius:7px;padding:6px;font-size:16px}
 #ov{display:none;position:fixed;inset:0;background:#0007;z-index:200;justify-content:center;align-items:center;padding:10px}
-.m{display:none;background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px;max-height:90vh;overflow:auto;flex-direction:column;gap:9px}
-.m h3{margin:0}.mb{display:flex;gap:8px;margin-top:4px}
+.m{display:none;background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px;max-height:90vh;overflow:auto;flex-direction:column;gap:9px;position:relative}
+.m h3{margin:0;padding-right:48px;min-height:40px;display:flex;align-items:center}
+.mx{position:sticky;top:0;align-self:flex-end;flex:none;width:40px;height:40px;margin:-6px -6px -49px 0;border:0;border-radius:50%;background:#eef1f5;color:#333;font-size:20px;font-weight:700;line-height:1;cursor:pointer;z-index:6;box-shadow:0 2px 8px #1c243022}
+.mx:active{background:#dfe5ec}.mb{display:flex;gap:8px;margin-top:4px}
 .g{background:#1f9d55!important}.r{background:#d93a3a!important}.x{background:#6b7585!important}
 .bs.Band{background:#6b7585}.card.Band{opacity:.75}.rec{white-space:pre-wrap;background:#f4f6f9;border-radius:8px;padding:10px;font-size:13px}
 .hist{font-size:13px;border-top:1px solid #e3e8ef;padding:6px 0}
@@ -103,30 +105,30 @@ label{font-size:12px;font-weight:700;color:#556}
   <div class="ft">Created by <b>Muhammad Usman</b> | Mobile: 03009774171</div>
 
   <div id="ov">
-    <div class="m" id="payM"><h3 id="pTitle"></h3><div id="pInfo" style="font-size:14px"></div>
+    <div class="m" id="payM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3 id="pTitle"></h3><div id="pInfo" style="font-size:14px"></div>
       <div id="pAmtW"><label>Aaj kitni raqam mili (Rs.)</label><input type="number" id="pAmt"></div>
       <div class="mb"><button class="btn g" id="pSave" onclick="savePay()">Save payment</button><button class="btn" id="pRec" onclick="showRec(cur)">🧾</button><button class="btn r" id="pReset" onclick="resetPay()">Reset</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="custM"><h3 id="cTitle"></h3>
+    <div class="m" id="custM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3 id="cTitle"></h3>
       <input id="cName" placeholder="Customer ka naam"><input id="cPhone" type="tel" placeholder="Phone (03xx...)"><select id="cArea"></select>
       <input id="cPkg" placeholder="Package (e.g. 10 Mbps)"><input id="cBill" type="number" placeholder="Monthly bill (Rs.)"><label>Pichhla baqaya (Rs.) - agar koi ho</label><input id="cPrev" type="number"><label>Connection fee (Rs.) - sirf pehli dafa, agar li ho to likhein</label><input id="cConn" type="number" placeholder="Khali chhodein agar fee nahi li"><label>Connection ki tareekh (mahina)</label><input id="cSince" type="month"><label>Status</label><select id="cStat"><option value="Active">Active (chal raha hai)</option><option value="Band">Band (disconnect)</option></select><label>Expire date</label><input id="cExp" type="date"><label>Pole</label><select id="cPole"></select>
       <div class="mb"><button class="btn g" onclick="saveCust()">Save</button><button class="btn x" onclick="closeM()">Cancel</button></div></div>
 
-    <div class="m" id="areaM"><h3>Naya muhalla</h3><input id="aName" placeholder="Muhalla ka naam">
+    <div class="m" id="areaM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Naya muhalla</h3><input id="aName" placeholder="Muhalla ka naam">
       <div class="mb"><button class="btn g" onclick="addArea()">Save</button><button class="btn x" onclick="closeM()">Cancel</button></div></div>
 
-    <div class="m" id="detM"><h3 id="dName"></h3><div id="dBody" style="font-size:14px"></div>
+    <div class="m" id="detM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3 id="dName"></h3><div id="dBody" style="font-size:14px"></div>
       <div class="mb"><button class="btn" onclick="custOpen(cur)">Edit</button><button class="btn r" onclick="delCust()">Delete</button></div>
       <div class="mb"><button class="btn g" onclick="wa(cur)">📲 WhatsApp</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="recM"><h3>Raseed</h3><div class="rec" id="recT"></div><div class="mb"><button class="btn g" id="recWa" onclick="recWa()">📲 WhatsApp</button><button class="btn x" onclick="closeM()">Band</button></div></div>
-    <div class="m" id="expM"><h3>Kharcha add karein</h3>
+    <div class="m" id="recM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Raseed</h3><div class="rec" id="recT"></div><div class="mb"><button class="btn g" id="recWa" onclick="recWa()">📲 WhatsApp</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+    <div class="m" id="expM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Kharcha add karein</h3>
       <label>Tareekh</label><input id="eDate" type="date">
       <label>Kis cheez par kharcha hua</label><input id="eWhat" placeholder="Misal: Fibre, ONT, Diesel, Salary">
       <label>Raqam (Rs.)</label><input id="eAmt" type="number" placeholder="0">
       <div class="mb"><button class="btn g" onclick="saveExp()">Save</button><button class="btn x" onclick="closeM()">Cancel</button></div></div>
 
-    <div class="m" id="setM"><h3>Meri Setting</h3>
+    <div class="m" id="setM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Meri Setting</h3>
       <div id="sNoticeW" style="display:none"><label>📢 Notice (chalti line - sab ko dikhega, khali = band)</label><input id="sNotice" placeholder="Misal: 15 tareekh tak wasooli mukammal karein"></div>
       <label>Company ka naam (apni ISP ka naam)</label><input id="sComp" placeholder="Misal: National Broadband">
       <label>Apna naam</label><input id="sName" placeholder="Apna naam">
@@ -139,7 +141,7 @@ label{font-size:12px;font-weight:700;color:#556}
       <label>Naya password (khali chhodein to wahi rahega)</label><input id="sPw" type="password" placeholder="Naya password">
       <div class="mb"><button class="btn g" onclick="saveSettings()">Save</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="adminM"><h3>Admin Panel - Sub-dealer banayein</h3>
+    <div class="m" id="adminM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Admin Panel - Sub-dealer banayein</h3>
       <div id="userList" style="font-size:13px"></div>
       <label>Naya sub-dealer username</label><input id="aUser" placeholder="misal: ali123">
       <label>Us ka naam</label><input id="aFullName" placeholder="Ali">
@@ -150,12 +152,12 @@ label{font-size:12px;font-weight:700;color:#556}
       <div class="mb"><button class="btn g" onclick="addSub()">Sub-dealer Banayein</button><button class="btn x" onclick="closeM()">Band</button></div>
       <p style="font-size:12px;color:#556">Sub-dealer ko sirf us ka username aur password dein, apna password kabhi na dein. Wo usi file aur usi login se apni billing kholega, sirf apne customers dekhega.</p></div>
 
-    <div class="m" id="expDetM"><h3>Kharcha Detail</h3><div id="expDetBody" style="font-size:14px"></div><div class="mb"><button class="btn x" onclick="closeM()">Band</button></div></div>
+    <div class="m" id="expDetM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Kharcha Detail</h3><div id="expDetBody" style="font-size:14px"></div><div class="mb"><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="wasM"><h3>📋 Wasooli list</h3><div id="wasBody" style="font-size:14px"></div>
+    <div class="m" id="wasM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>📋 Wasooli list</h3><div id="wasBody" style="font-size:14px"></div>
       <div class="mb"><button class="btn" onclick="printWas()">🖨️ Print</button><button class="btn g" onclick="shareWas()">📲 Share</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="taskM"><h3>🧰 Roz ka kaam</h3><div id="panelTickBox" style="display:none"></div><div id="taskBody" style="font-size:14px"></div>
+    <div class="m" id="taskM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>🧰 Roz ka kaam</h3><div id="panelTickBox" style="display:none"></div><div id="taskBody" style="font-size:14px"></div>
       <h3 style="margin-top:8px">Naya kaam / shikayat</h3>
       <label>Qism</label><select id="tType"><option value="complaint">Shikayat</option><option value="new">New connection</option><option value="task">Kaam</option></select>
       <label>Customer (shikayat ke liye) - naam likhein</label>
@@ -166,26 +168,26 @@ label{font-size:12px;font-weight:700;color:#556}
       <label>Worker ko dein</label><select id="tWorker"></select>
       <div class="mb taskAddBar"><button class="btn g" onclick="addTask()">➕ Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="stockM"><h3>📦 Stock record</h3><div id="stockBody" style="font-size:14px"></div>
+    <div class="m" id="stockM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>📦 Stock record</h3><div id="stockBody" style="font-size:14px"></div>
       <input id="stName" placeholder="Cheez ka naam (Device, Wire, Splitter)"><input id="stQty" type="number" placeholder="Tadaad">
       <div class="mb"><button class="btn g" onclick="addStock()">Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="poleM"><h3>🗼 Pole</h3><div id="poleBody" style="font-size:14px"></div>
+    <div class="m" id="poleM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>🗼 Pole</h3><div id="poleBody" style="font-size:14px"></div>
       <input id="poName" placeholder="Pole ka naam (misal MZ1-P1)"><input id="poArea" placeholder="Area">
       <label>Pole ki photo</label><input id="poPhoto" type="file" accept="image/*" onchange="polePhotoPick(this)">
       <div class="mb"><button class="btn g" onclick="addPole()">Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="munafaM"><h3>📈 Munafa</h3><div id="munafaBody" style="font-size:14px"></div>
+    <div class="m" id="munafaM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>📈 Munafa</h3><div id="munafaBody" style="font-size:14px"></div>
       <div class="mb"><button class="btn" onclick="openM('expM')">➕ Kharcha add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="workerM"><h3>👷 Worker banayein</h3>
+    <div class="m" id="workerM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>👷 Worker banayein</h3>
       <label>Worker username</label><input id="wUser" placeholder="misal: ahmad1">
       <label>Us ka naam</label><input id="wName" placeholder="Ahmad">
       <label>Us ka password</label><input id="wPw" placeholder="password">
       <label class="chk"><input type="checkbox" id="wBill"> Worker ko billing bhi dikhe (tick OFF = sirf complaint / new connection, billing nahi)</label>
       <div class="mb"><button class="btn g" onclick="addWorker()">Worker Banayein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="menuM"><h3>Menu</h3>
+    <div class="m" id="menuM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Menu</h3>
       <button class="btn" onclick="openM('areaM')">🏢 Naya muhalla</button>
       <button class="btn ownerOnly" onclick="backup()">💾 Backup download karein</button>
       <button class="btn ownerOnly" onclick="$('rf').click()">📂 Backup restore karein</button>
