@@ -756,8 +756,10 @@ async function saveRates(){ const m=$('month').value; const mine=custs.filter(c=
   try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setrates',rates})}); }catch(e){}
   renderMunafa(); bar('Package price save ho gayi ✓','#1f9d55','#fff',3000); }
 
-function workerOpts(sel){ const ws=allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u));
-  return '<option value="">Worker nahi (khud)</option>'+ws.map(u=>`<option value="${esc(u.username)}" ${sel===u.username?'selected':''}>${esc(u.name)} (${esc(u.username)})</option>`).join(''); }
+// Assign karne walay worker: apne + (tick wala panel ho to) Malik/owner ke worker (shared)
+function assignWorkers(){ return allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u||u.shared)); }
+function workerOpts(sel){ const ws=assignWorkers();
+  return '<option value="">Worker nahi (khud)</option>'+ws.map(u=>`<option value="${esc(u.username)}" ${sel===u.username?'selected':''}>${esc(u.name)} (${esc(u.username)})${u.shared?' - Malik ka worker':''}</option>`).join(''); }
 function openTasks(){ fillTaskForm(); renderTasks(true); openM('taskM'); }
 function openComplaint(custId){ fillTaskForm(custId); $('tType').value='complaint'; if(custId){$('tCust').value=String(custId); tCustFill();} renderTasks(true); openM('taskM'); }
 function taskCusts(extraId){ const owns=panelOwns();
@@ -776,7 +778,7 @@ function pickTCust(id){ fillTaskForm(id); $('tCust').value=String(id); $('tSugg'
 function tCustFill(){ const c=custs.find(x=>String(x.id)===$('tCust').value); if(!c)return; $('tName').value=c.name;$('tPhone').value=c.phone||'';$('tArea').value=c.area||''; $('tCustSearch').value=c.name; }
 function addTask(){ const type=$('tType').value,detail=$('tDetail').value.trim(),name=$('tName').value.trim();
   if(!detail&&type!=='new')return alert('Kaam / masla likhein'); if(!name)return alert('Naam likhein');
-  if(!$('tWorker').value&&allUsers.some(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u))&&!confirm('Worker nahi chuna - ye kaam kisi worker ko assign NAHI hoga.\n\nWorker ko dena hai to Cancel kar ke neeche "Worker ko dein" mein worker chunein.\nPhir bhi add karein?'))return;
+  if(!$('tWorker').value&&assignWorkers().length&&!confirm('Worker nahi chuna - ye kaam kisi worker ko assign NAHI hoga.\n\nWorker ko dena hai to Cancel kar ke neeche "Worker ko dein" mein worker chunein.\nPhir bhi add karein?'))return;
   const selCust=custs.find(x=>String(x.id)===$('tCust').value);
   const it={id:String(Date.now()),no:0,type,custId:$('tCust').value||'',custName:name,phone:$('tPhone').value.trim(),area:$('tArea').value.trim(),detail,worker:$('tWorker').value,status:'open',note:'',own:selCust?(selCust.own||curUser.scope):curUser.scope,created:today(),doneDate:'',by:curUser.u};
   tasks.push(it); S('si_tasks',tasks);
@@ -830,7 +832,7 @@ function renderTasks(force){ updateTaskBadge(); const el=$('taskBody'); if(!el)r
 
 function openWorker(){ renderWorkerList(); openM('workerM'); }
 function renderWorkerList(){ const el=$('workerList'); if(!el)return;
-  const ws=allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u));
+  const ws=allUsers.filter(u=>u.role==='worker'&&!u.shared&&(curUser.role==='owner'||u.parent===curUser.u));
   el.innerHTML=ws.map(u=>`<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.name)}</b> (${esc(u.username)})<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span>📲 WhatsApp:</span><input type="tel" id="wlph_${esc(u.username)}" value="${esc(u.phone||'')}" placeholder="03xx-xxxxxxx" style="width:150px;padding:6px"><button class="btn g" style="padding:4px 8px" onclick="setWorkerPhone('${esc(u.username)}','wlph_')">Number save karein</button></div></div>`).join('')||'<div style="color:#777;padding:6px">Abhi koi worker nahi</div>'; }
 async function setWorkerPhone(un,pre){ const inp=$((pre||'wph_')+un); const ph=inp?inp.value.trim():'';
   const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setphone',username:un,phone:ph})});
@@ -848,7 +850,8 @@ function workerWaMsg(t){ const c=custs.find(x=>String(x.id)===String(t.custId));
   return msg; }
 function workerWa(t){ const u=allUsers.find(x=>x.username===t.worker);
   let ph=String((u&&u.phone)||'').replace(/\D/g,'');
-  if(!ph){ alert('Worker '+(u?u.name:t.worker)+' ka mobile number nahi dala hua, is liye WhatsApp message nahi gaya.\n\nComplaint save ho gayi hai. Pehle Menu > Worker banayein mein us worker ka number dal kar save karein, phir complaint par worker dobara chunein to message chala jayega.'); return false; }
+  if(!ph){ if(u&&u.shared)return false; // Malik ka worker: number is panel ko nahi milta, complaint worker ko panel mein show ho jayegi
+    alert('Worker '+(u?u.name:t.worker)+' ka mobile number nahi dala hua, is liye WhatsApp message nahi gaya.\n\nComplaint save ho gayi hai. Pehle Menu > Worker banayein mein us worker ka number dal kar save karein, phir complaint par worker dobara chunein to message chala jayega.'); return false; }
   if(ph[0]==='0')ph='92'+ph.slice(1);
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(workerWaMsg(t)),'_blank'); return true; }
 function groupWa(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
