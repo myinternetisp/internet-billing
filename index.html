@@ -731,7 +731,7 @@ function fillTaskForm(extraId){ const mine=taskCusts(extraId);
   const cur=$('tCust').value;
   $('tCust').innerHTML='<option value="">Customer chunein (shikayat)</option>'+mine.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.area)})${curUser.role==='owner'&&c.own&&c.own!=='owner'?' ['+esc(c.own)+']':''}</option>`).join('');
   if(cur&&mine.some(c=>String(c.id)===cur))$('tCust').value=cur;
-  $('tWorker').innerHTML=workerOpts(''); }
+  const wcur=$('tWorker').value; $('tWorker').innerHTML=workerOpts(wcur); if(wcur)$('tWorker').value=wcur; }
 function tSugg(){ const el=$('tSugg'),t=$('tCustSearch').value; const ms=matchNames(taskCusts(),t);
   if(!ms.length){el.style.display='none';return}
   el.innerHTML=ms.map(c=>`<button type="button" onclick="pickTCust(${c.id})"><b>${esc(c.name)}</b> <span style="color:#556">${esc(c.area)}${curUser.role==='owner'&&c.own&&c.own!=='owner'?' | '+esc(c.own):''}</span></button>`).join('');
@@ -740,13 +740,14 @@ function pickTCust(id){ fillTaskForm(id); $('tCust').value=String(id); $('tSugg'
 function tCustFill(){ const c=custs.find(x=>String(x.id)===$('tCust').value); if(!c)return; $('tName').value=c.name;$('tPhone').value=c.phone||'';$('tArea').value=c.area||''; $('tCustSearch').value=c.name; }
 function addTask(){ const type=$('tType').value,detail=$('tDetail').value.trim(),name=$('tName').value.trim();
   if(!detail&&type!=='new')return alert('Kaam / masla likhein'); if(!name)return alert('Naam likhein');
+  if(!$('tWorker').value&&allUsers.some(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u))&&!confirm('Worker nahi chuna - ye kaam kisi worker ko NAHI jayega, sirf aap ko dikhega.\n\nWorker ko dena hai to Cancel kar ke neeche "Worker ko dein" mein worker chunein.\nPhir bhi add karein?'))return;
   const selCust=custs.find(x=>String(x.id)===$('tCust').value);
   const it={id:String(Date.now()),no:0,type,custId:$('tCust').value||'',custName:name,phone:$('tPhone').value.trim(),area:$('tArea').value.trim(),detail,worker:$('tWorker').value,status:'open',note:'',own:selCust?(selCust.own||curUser.scope):curUser.scope,created:today(),doneDate:'',by:curUser.u};
   tasks.push(it); S('si_tasks',tasks);
   if(curUser.role==='owner'){ myTaskIds=[...new Set([...myTaskIds,String(it.id)])].slice(-500); S('si_my_tasks',myTaskIds); }
   qItem({t:'task',...it});
   $('tDetail').value='';$('tName').value='';$('tPhone').value='';$('tArea').value='';$('tCust').value='';$('tCustSearch').value='';
-  renderTasks(true); bar('Kaam add ho gaya, number sheet se aa jayega ✓','#1f9d55','#fff',3000); setTimeout(()=>loadSheet(true),2500); }
+  renderTasks(true); bar(it.worker?('Kaam add ho gaya - worker '+it.worker+' ko bhej diya ✓'):'Kaam add ho gaya (worker nahi chuna, sirf aap ko dikhega)','#1f9d55','#fff',4000); setTimeout(()=>loadSheet(true),2500); }
 function taskDone(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
   const note=prompt('Kaam ho gaya? Note likhein (misal: password change kar diya)',t.note||''); if(note===null)return;
   t.status='done'; t.note=note; t.doneDate=today(); S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(true); }
@@ -759,6 +760,9 @@ function delTask(id){ if(curUser.role==='worker')return alert('Worker complaint 
   if(!confirm(lbl+' delete karein? Ye wapas nahi aayegi.'))return;
   tasks=tasks.filter(x=>x.id!==id); S('si_tasks',tasks); qItem({t:'task',id,del:1,own:t.own||curUser.scope}); renderTasks(true);
   bar('Delete ho gaya ✓','#1f9d55','#fff',3000); }
+function assignTask(id,un){ const t=tasks.find(x=>x.id===id); if(!t||curUser.role==='worker')return;
+  t.worker=un||''; S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(true);
+  bar(un?('Kaam worker '+un+' ko de diya ✓'):'Kaam worker se wapas le liya','#1f9d55','#fff',3500); setTimeout(()=>loadSheet(true),2500); }
 function taskWa(id){ const t=tasks.find(x=>x.id===id); if(!t||!t.phone)return alert('Customer ka phone number nahi hai');
   let ph=t.phone.replace(/\D/g,''); if(ph[0]==='0')ph='92'+ph.slice(1);
   const msg=`Assalam-o-Alaikum ${t.custName}!\n\n${brand()}\n\nAap ki shikayat${t.no?' (No. '+t.no+')':''} hal kar di gayi hai, net check kar lein.${t.note?'\n'+t.note:''}\n\nShukriya!\n${brand()}`;
@@ -779,7 +783,8 @@ function renderTasks(force){ updateTaskBadge(); const el=$('taskBody'); if(!el)r
     <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
       ${t.type==='complaint'?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="taskWa('${t.id}')">📲 Jawab bhejein</button> <button class="btn" style="padding:5px 9px;flex:none" onclick="taskReopen('${t.id}')">Dobara kholein</button>`:''}`
     :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}
-    ${curUser.role!=='worker'?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}</div>`;
+    ${curUser.role!=='worker'?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}
+    ${!isDone&&curUser.role!=='worker'?`<br><label style="font-size:12px;color:#556">Worker ko dein:</label> <select onchange="assignTask('${t.id}',this.value)" style="max-width:220px">${workerOpts(t.worker||'')}</select>`:''}</div>`;
   h+=`<div class="wasArea">Baqi kaam - ${open.length}</div>`+(open.map(t=>row(t,false)).join('')||'<div style="color:#777;padding:8px">Koi baqi kaam nahi 🎉</div>');
   if(done.length)h+=`<div class="wasArea">Ho gaya</div>`+done.map(t=>row(t,true)).join('');
   el.innerHTML=h; if(sc!==null)$('taskM').scrollTop=sc; }
@@ -788,7 +793,7 @@ async function addWorker(){ const un=$('wUser').value.trim().toLowerCase(),nm=$(
   if(!un||!nm||!pw)return alert('Username, naam aur password likhein');
   const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role:'worker',bill:$('wBill').checked?1:0,hash:String(H('sisp|'+pw))})});
   const j=await r.json();
-  if(j.ok){ alert('Worker ban gaya. Us ko ye dein: '+un+' / '+pw+($('wBill').checked?' (billing dikhegi)':' (sirf complaint/new connection dikhega)')); closeM(); loadSheet(); }
+  if(j.ok){ if(!allUsers.some(u=>u.username===un))allUsers.push({username:un,role:'worker',parent:curUser.role==='sub'?curUser.u:'owner',name:nm,bill:$('wBill').checked?1:0,exp:''}); fillTaskForm(); alert('Worker ban gaya. Us ko ye dein: '+un+' / '+pw+($('wBill').checked?' (billing dikhegi)':' (sirf complaint/new connection dikhega)')+'\n\nKaam dene ke liye Roz ka kaam mein shikayat par "Worker ko dein" mein is worker ko chunein.'); closeM(); loadSheet(); }
   else alert('Nahi bana: '+(j.error==='exists'?'ye username pehle se hai':j.error||'error')); }
 async function toggleBill(un,bill){ const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setbill',username:un,bill})});
   const j=await r.json(); if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.bill=bill; openAdmin(); } else alert('Nahi hua: '+(j.error||'error')); }
@@ -800,7 +805,7 @@ async function loadSheet(silent){
     const r=await fetch(url+(url.includes('?')?'&':'?')+'action=load&u='+encodeURIComponent(curUser.u)+'&k='+encodeURIComponent(curKey)+'&key='+encodeURIComponent(KEY));
     const j=await r.json();if(j.error==='expired'){expiredOut(j.exp);return}if(!j.ok)throw 0;
     if('exp' in j){curUser.exp=j.exp||'';applySubExp()}
-    if(j.users) allUsers=j.users;
+    if(j.users){ allUsers=j.users; if(modalOpen('taskM'))fillTaskForm(); }
     if('notice' in j) applyNotice(j.notice||'');
     if(j.setting){ if(curUser.role==='owner'&&j.setting.panels!==undefined&&!taskFormBusy()){panelTick=String(j.setting.panels||'').split(',').map(x=>x.trim()).filter(Boolean);S('si_panels',panelTick);} const ps=paySet(); const stg={...j.setting}; delete stg.panels; Object.assign(ps, stg); S('si_pay_'+curUser.u, ps); if(!modalOpen('setM')){ $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; } applyBrand(); }
     if(!j.custs.length&&custs.length&&curUser.role==='owner'){bar('Sheet khali hai, phone ka data rakha gaya','#e8a317','#000',3500);return}
