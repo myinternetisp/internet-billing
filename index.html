@@ -38,6 +38,7 @@ label{font-size:12px;font-weight:700;color:#556}
 #login h1{margin:0;font-size:30px}#login input{max-width:260px;text-align:center;font-size:22px;letter-spacing:6px}#login .btn{max-width:260px;flex:none;background:#1f9d55}
 #ticker{display:none;background:#fff3cd;color:#7a5200;overflow:hidden;white-space:nowrap;padding:7px 0;font-weight:700;font-size:14px;border-bottom:2px solid #e8a317}
 #tickerIn{display:inline-block;padding-left:100%;animation:tick 18s linear infinite}
+#subExp{display:none;background:#fff3cd;color:#7a5200;padding:9px 12px;font-weight:700;font-size:14px;text-align:center;border-bottom:2px solid #e8a317}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .suggWrap{position:relative}
 #sugg{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #c9d1dc;border-radius:10px;box-shadow:0 6px 18px #0003;z-index:60;overflow:hidden}
@@ -47,6 +48,7 @@ label{font-size:12px;font-weight:700;color:#556}
 .wasArea{font-weight:800;background:#eef4fb;padding:5px 8px;margin-top:10px;border-radius:6px}
 .wasRow{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-bottom:1px solid #eef1f5;font-size:14px}
 @media print{body>*{display:none!important}#wasPrint{display:block!important;font-size:11px;color:#000}#wasPrint h2{margin:0 0 2px;font-size:16px}#wasPrint .wasRow{font-size:11px;padding:2px 4px}#wasPrint .wasArea{margin-top:6px;padding:3px 4px;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}}
+.taskRow{padding:10px 0;border-top:1px solid #e3e8ef;font-size:14px}.badge{background:#d93a3a;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}body.lineOnly .billOnly{display:none!important}.chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}.chk input{width:auto}
 .ft{position:fixed;bottom:0;width:100%;background:#111;color:#fff;text-align:center;font-size:11px;padding:9px;z-index:40}.ft b{color:#4ade80}
 </style>
 </head>
@@ -63,33 +65,35 @@ label{font-size:12px;font-weight:700;color:#556}
 <div id="app" style="display:none">
   <div class="hdr"><div style="display:flex;align-items:center;gap:10px"><svg width="42" height="42" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#ffffff"/><path d="M28 52a46 46 0 0 1 64 0" stroke="#0b4fa8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 66a32 32 0 0 1 44 0" stroke="#00b4d8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M48 80a18 18 0 0 1 24 0" stroke="#1f9d55" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="7" fill="#0a2a6b"/></svg><div><h1 id="brandH">Billing App for ISP</h1><small>Billing Collection</small></div></div><div><button onclick="loadSheet()">🔄</button> <button onclick="openM('menuM')">⋮</button></div></div>
   <div id="ticker"><div id="tickerIn"></div></div>
+  <div id="subExp"></div>
   <div id="bar"></div>
 
-  <div class="top">
+  <div class="top billOnly">
     <label>Worker name</label><input id="worker" placeholder="Apna naam likhein" oninput="localStorage.setItem('si_w',this.value)">
     <label>Mahina</label><select id="month" onchange="render()"></select>
   </div>
 
-  <div class="dash"><div class="tiles">
+  <div class="dash billOnly"><div class="tiles">
     <div><b id="dTot">0</b><span>Total bill</span></div><div><b id="dCol" style="color:#1f9d55">0</b><span>Wasool</span></div><div><b id="dRem" style="color:#d93a3a">0</b><span>Baqaya</span></div>
   </div><div class="prog"><i id="dPr" style="width:0"></i></div><div class="cnt" id="dCnt"></div></div>
 
-  <div class="dash" id="expSoonBox" style="display:none"><h3 style="margin:0 0 6px;color:#d93a3a">⚠️ 2 din mein expire hone wale</h3><div id="expSoonList" style="font-size:14px"></div></div>
+  <div class="dash billOnly" id="expSoonBox" style="display:none"><h3 style="margin:0 0 6px;color:#d93a3a">⚠️ 2 din mein expire hone wale</h3><div id="expSoonList" style="font-size:14px"></div></div>
 
-  <div class="dash"><h3 style="margin:0 0 6px">💰 Kharcha (Expense)</h3>
+  <div class="dash billOnly"><h3 style="margin:0 0 6px">💰 Kharcha (Expense)</h3>
   <select id="expF" onchange="render()" style="display:none;margin-bottom:8px"><option value="owner">Sirf mere kharchay</option></select><div class="tiles"><div><b id="eTot">0</b><span>Total kharcha</span></div><div><b id="eCnt">0</b><span>Kharchay</span></div><div><button class="btn g" style="padding:10px" onclick="openM('expM')">➕ Kharcha add karein</button></div></div><div id="expList" style="font-size:13px;margin-top:8px"></div></div>
 
-  <div class="row"><button onclick="openWasooli()">📋 Wasooli list (expired + 2 din)</button></div>
-  <div class="row"><button onclick="custOpen()">➕ Naya customer</button><button onclick="openM('areaM')">🏢 Naya muhalla</button></div>
+  <div class="row"><button onclick="openTasks()">🧰 Roz ka kaam <span class="badge" id="taskBadge" style="display:none"></span></button><button class="billOnly" onclick="openComplaint()">🛠️ Shikayat add karein</button></div>
+  <div class="row billOnly"><button onclick="openWasooli()">📋 Wasooli list (expired + 2 din)</button></div>
+  <div class="row billOnly"><button onclick="custOpen()">➕ Naya customer</button><button onclick="openM('areaM')">🏢 Naya muhalla</button></div>
 
-  <div class="top" style="margin-top:0">
+  <div class="top billOnly" style="margin-top:0">
     <div class="suggWrap"><input id="search" placeholder="🔍 Naam ya phone se dhoondein" autocomplete="off" oninput="render();sugg()" onfocus="sugg()" onblur="setTimeout(()=>{$('sugg').style.display='none'},200)"><div id="sugg"></div></div>
     <select id="statF" onchange="render()"><option value="All">Sab (Paid, Partial, Unpaid)</option><option value="Unpaid">Sirf Unpaid</option><option value="Partial">Sirf Partial</option><option value="Paid">Sirf Paid</option><option value="Band">Sirf Band (disconnect)</option><option value="Expired">Sirf Expired (expire date guzar gayi)</option><option value="Due">Expired + Pending (wasooli wale)</option></select>
     <select id="areaF" onchange="render()"></select>
     <select id="ownF" onchange="render()" style="display:none"><option value="All">Sab ke customers</option></select>
   </div>
 
-  <div id="list"></div>
+  <div id="list" class="billOnly"></div>
   <div class="ft">Created by <b>Muhammad Usman</b> | Mobile: 03009774171</div>
 
   <div id="ov">
@@ -99,7 +103,7 @@ label{font-size:12px;font-weight:700;color:#556}
 
     <div class="m" id="custM"><h3 id="cTitle"></h3>
       <input id="cName" placeholder="Customer ka naam"><input id="cPhone" type="tel" placeholder="Phone (03xx...)"><select id="cArea"></select>
-      <input id="cPkg" placeholder="Package (e.g. 10 Mbps)"><input id="cBill" type="number" placeholder="Monthly bill (Rs.)"><label>Pichhla baqaya (Rs.) - agar koi ho</label><input id="cPrev" type="number"><label>Connection fee (Rs.) - sirf pehli dafa, agar li ho to likhein</label><input id="cConn" type="number" placeholder="Khali chhodein agar fee nahi li"><label>Connection ki tareekh (mahina)</label><input id="cSince" type="month"><label>Status</label><select id="cStat"><option value="Active">Active (chal raha hai)</option><option value="Band">Band (disconnect)</option></select><label>Expire date</label><input id="cExp" type="date">
+      <input id="cPkg" placeholder="Package (e.g. 10 Mbps)"><input id="cBill" type="number" placeholder="Monthly bill (Rs.)"><label>Pichhla baqaya (Rs.) - agar koi ho</label><input id="cPrev" type="number"><label>Connection fee (Rs.) - sirf pehli dafa, agar li ho to likhein</label><input id="cConn" type="number" placeholder="Khali chhodein agar fee nahi li"><label>Connection ki tareekh (mahina)</label><input id="cSince" type="month"><label>Status</label><select id="cStat"><option value="Active">Active (chal raha hai)</option><option value="Band">Band (disconnect)</option></select><label>Expire date</label><input id="cExp" type="date"><label>Pole</label><select id="cPole"></select>
       <div class="mb"><button class="btn g" onclick="saveCust()">Save</button><button class="btn x" onclick="closeM()">Cancel</button></div></div>
 
     <div class="m" id="areaM"><h3>Naya muhalla</h3><input id="aName" placeholder="Muhalla ka naam">
@@ -135,6 +139,8 @@ label{font-size:12px;font-weight:700;color:#556}
       <label>Us ka naam</label><input id="aFullName" placeholder="Ali">
       <label>Us ka password</label><input id="aPw" placeholder="password">
       <label>Role</label><select id="aRole"><option value="sub">Sub-dealer</option><option value="worker">Worker</option></select>
+      <label>Sub-dealer expire date (khali = koi expiry nahi)</label><input id="aExp" type="date">
+      <label class="chk"><input type="checkbox" id="aBill" checked> Worker ko billing bhi dikhe (tick OFF = sirf complaint / new connection)</label>
       <div class="mb"><button class="btn g" onclick="addSub()">Sub-dealer Banayein</button><button class="btn x" onclick="closeM()">Band</button></div>
       <p style="font-size:12px;color:#556">Sub-dealer ko sirf us ka username aur password dein, apna password kabhi na dein. Wo usi file aur usi login se apni billing kholega, sirf apne customers dekhega.</p></div>
 
@@ -142,6 +148,34 @@ label{font-size:12px;font-weight:700;color:#556}
 
     <div class="m" id="wasM"><h3>📋 Wasooli list</h3><div id="wasBody" style="font-size:14px"></div>
       <div class="mb"><button class="btn" onclick="printWas()">🖨️ Print</button><button class="btn g" onclick="shareWas()">📲 Share</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+
+    <div class="m" id="taskM"><h3>🧰 Roz ka kaam</h3><div id="taskBody" style="font-size:14px"></div>
+      <h3 style="margin-top:8px">Naya kaam / shikayat</h3>
+      <label>Qism</label><select id="tType"><option value="complaint">Shikayat</option><option value="new">New connection</option><option value="task">Kaam</option></select>
+      <label>Customer (shikayat ke liye)</label><select id="tCust" onchange="tCustFill()"></select>
+      <input id="tName" placeholder="Naam"><input id="tPhone" type="tel" placeholder="Phone (03xx...)"><input id="tArea" placeholder="Muhalla / area">
+      <input id="tDetail" placeholder="Kaam / masla likhein">
+      <label>Worker ko dein</label><select id="tWorker"></select>
+      <div class="mb"><button class="btn g" onclick="addTask()">Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+
+    <div class="m" id="stockM"><h3>📦 Stock record</h3><div id="stockBody" style="font-size:14px"></div>
+      <input id="stName" placeholder="Cheez ka naam (Device, Wire, Splitter)"><input id="stQty" type="number" placeholder="Tadaad">
+      <div class="mb"><button class="btn g" onclick="addStock()">Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+
+    <div class="m" id="poleM"><h3>🗼 Pole</h3><div id="poleBody" style="font-size:14px"></div>
+      <input id="poName" placeholder="Pole ka naam (misal MZ1-P1)"><input id="poArea" placeholder="Area">
+      <label>Pole ki photo</label><input id="poPhoto" type="file" accept="image/*" onchange="polePhotoPick(this)">
+      <div class="mb"><button class="btn g" onclick="addPole()">Add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+
+    <div class="m" id="munafaM"><h3>📈 Munafa</h3><div id="munafaBody" style="font-size:14px"></div>
+      <div class="mb"><button class="btn" onclick="openM('expM')">➕ Kharcha add karein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+
+    <div class="m" id="workerM"><h3>👷 Worker banayein</h3>
+      <label>Worker username</label><input id="wUser" placeholder="misal: ahmad1">
+      <label>Us ka naam</label><input id="wName" placeholder="Ahmad">
+      <label>Us ka password</label><input id="wPw" placeholder="password">
+      <label class="chk"><input type="checkbox" id="wBill"> Worker ko billing bhi dikhe (tick OFF = sirf complaint / new connection, billing nahi)</label>
+      <div class="mb"><button class="btn g" onclick="addWorker()">Worker Banayein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
     <div class="m" id="menuM"><h3>Menu</h3>
       <button class="btn" onclick="openM('areaM')">🏢 Naya muhalla</button>
@@ -152,7 +186,13 @@ label{font-size:12px;font-weight:700;color:#556}
       <button class="btn ownerOnly" onclick="loadSheet()">⬇️ Sheet se data load karein</button>
       <button class="btn ownerOnly" onclick="syncAll()">☁️ Sab data Sheet mein bhejein</button>
       <button class="btn" onclick="openM('setM')">⚙️ Meri Setting (naam / password / payment)</button>
+      <button class="btn" onclick="openTasks()">🧰 Roz ka kaam</button>
+      <button class="btn billOnly" onclick="openStock()">📦 Stock record</button>
+      <button class="btn billOnly" onclick="openPoles()">🗼 Pole</button>
+      <button class="btn billOnly" id="munafaBtn" onclick="openMunafa()">📈 Munafa</button>
+      <button class="btn billOnly" id="workerBtn" onclick="openM('workerM')" style="display:none">👷 Worker banayein</button>
       <button class="btn" id="adminBtn" onclick="openAdmin()" style="display:none">👑 Admin Panel (sub-dealer banayein)</button>
+      <button class="btn r" onclick="logout()">🚪 Logout</button>
       <button class="btn x" onclick="closeM()">Band</button></div>
   </div>
 </div>
@@ -176,8 +216,20 @@ const fd=s=>String(s).split('-').reverse().join('-');
 const now=()=>{const d=new Date();return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
 
 let areas=L('si_areas',[]),custs=L('si_custs',[]),pays=L('si_pays',{}),q=L('si_q',[]),cur=null,editId=null,syncing=false,exps=L('si_exp',[]);
-let curUser={u:'owner',role:'owner',scope:'owner',name:'Owner'}, curKey='', allUsers=[];
+let curUser={u:'owner',role:'owner',scope:'owner',name:'Owner',bill:1}, curKey='', allUsers=[];
+let stocks=L('si_stock',[]),poles=L('si_poles',[]),tasks=L('si_tasks',[]),rates=L('si_rates',[]),taskSig='',polePhotoTmp='',liveTimer=null,wakeLock=null;
 let noticeTxt=L('si_notice','');
+function daysLeft(exp,td){ if(!exp)return null; const a=Date.parse(exp+'T00:00:00Z'),b=Date.parse((td||today())+'T00:00:00Z'); return Math.round((a-b)/86400000); }
+function applySubExp(){ const el=$('subExp'); if(!el)return;
+  if(curUser.role!=='sub'||!curUser.exp){el.style.display='none';return}
+  const d=daysLeft(curUser.exp);
+  el.style.display='block';
+  el.style.background=d<=3?'#fde8e8':'#fff3cd'; el.style.color=d<=3?'#a11':'#7a5200'; el.style.borderBottomColor=d<=3?'#d93a3a':'#e8a317';
+  el.textContent='⏰ Aap ki billing expire date: '+fd(curUser.exp)+' — '+(d>0?d+' din baqi hain':d===0?'aaj akhri din hai':'expire ho gayi hai')+'. Us ke baad band ho jayegi, payment kar ke active karwana hoga.';
+}
+function expiredOut(exp){ localStorage.removeItem('si_session'); if(liveTimer)clearInterval(liveTimer);
+  $('app').style.display='none'; $('login').style.display='flex';
+  $('pwErr').textContent='Aap ki billing expire ho gayi hai'+(exp?' ('+fd(exp)+')':'')+'. Payment kar ke owner se active karwayen.'; }
 function applyNotice(t){ if(t!==undefined){noticeTxt=String(t||'');S('si_notice',noticeTxt)} const el=$('ticker'); if(!el)return; if(noticeTxt.trim()){el.style.display='block';$('tickerIn').textContent='📢 '+noticeTxt.trim()+'   •   📢 '+noticeTxt.trim();$('tickerIn').style.animationDuration=Math.max(12,noticeTxt.length/2.5)+'s'}else el.style.display='none'; const sn=$('sNotice'); if(sn&&document.activeElement!==sn)sn.value=noticeTxt; }
 // pure helpers (testable)
 function matchNames(list,t){t=String(t||'').trim().toLowerCase();if(!t)return[];return list.filter(c=>c.name.toLowerCase().includes(t)).sort((a,b)=>{const pa=a.name.toLowerCase().startsWith(t)?0:1,pb=b.name.toLowerCase().startsWith(t)?0:1;return pa-pb||a.name.localeCompare(b.name)}).slice(0,8)}
@@ -210,8 +262,8 @@ function clearUserCache(u){
   const prev=localStorage.getItem('si_user');
   if(prev && prev!==u){
     // Dusra user login kar raha hai - pehle user ka phone mein save data hata dein, warna us ke customers dikhen ge
-    ['si_custs','si_pays','si_areas','si_exp','si_q'].forEach(k=>localStorage.removeItem(k));
-    custs=[]; pays={}; areas=[]; exps=[]; q=[];
+    ['si_custs','si_pays','si_areas','si_exp','si_q','si_stock','si_poles','si_tasks','si_rates'].forEach(k=>localStorage.removeItem(k));
+    custs=[]; pays={}; areas=[]; exps=[]; q=[]; stocks=[]; poles=[]; tasks=[]; rates=[];
   }
   localStorage.setItem('si_user',u);
 }
@@ -222,20 +274,37 @@ async function unlock(){
     const r=await fetch(U()+'?action=auth&u='+encodeURIComponent(u)+'&k='+encodeURIComponent(k));
     const j=await r.json();
     // Sheet abhi "open" mode mein hai (Users tab khali) - is mein koi bhi password ok aata hai, is liye is ko maan na nahi
-    if(j.ok && !j.open){ curUser={u,role:j.role,scope:j.scope,name:j.name||u}; curKey=k; clearUserCache(u); $('login').style.display='none';$('app').style.display='block';init(); return; }
+    if(j.error==='expired'){ $('pwErr').textContent='Aap ki billing expire ho gayi hai'+(j.exp?' ('+fd(j.exp)+')':'')+'. Payment kar ke owner se active karwayen.';$('pw').value=''; return; }
+    if(j.ok && !j.open){ curUser={u,role:j.role,scope:j.scope,name:j.name||u,bill:j.bill===undefined?1:j.bill,exp:j.exp||''}; curKey=k; clearUserCache(u); S('si_session',{u,k}); $('login').style.display='none';$('app').style.display='block';init(); return; }
   }catch(e){}
-  if((u==='owner'||u==='') && H('sisp|'+pw)===PWH){ curUser={u:'owner',role:'owner',scope:'owner',name:'Owner'}; curKey=k; clearUserCache('owner'); $('login').style.display='none';$('app').style.display='block';init(); return; }
+  if((u==='owner'||u==='') && H('sisp|'+pw)===PWH){ curUser={u:'owner',role:'owner',scope:'owner',name:'Owner',bill:1}; curKey=k; clearUserCache('owner'); S('si_session',{u:'owner',k}); $('login').style.display='none';$('app').style.display='block';init(); return; }
   $('pwErr').textContent='Username ya password galat hai';$('pw').value='';
 }
+async function autoLogin(){
+  const ses=L('si_session',null); if(!ses||!ses.u||!ses.k)return;
+  try{ const r=await fetch(U()+'?action=auth&u='+encodeURIComponent(ses.u)+'&k='+encodeURIComponent(ses.k)); const j=await r.json();
+    if(j.error==='expired'){ expiredOut(j.exp); return; }
+    if(j.ok&&!j.open){ curUser={u:ses.u,role:j.role,scope:j.scope,name:j.name||ses.u,bill:j.bill===undefined?1:j.bill,exp:j.exp||''}; curKey=ses.k; clearUserCache(ses.u); $('login').style.display='none';$('app').style.display='block';init(); }
+  }catch(e){}
+}
+function logout(){ if(!confirm('Logout karna hai?'))return; localStorage.removeItem('si_session'); location.reload(); }
+async function keepAwake(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
 async function openAdmin(){
   if(curUser.role!=='owner') return alert('Sirf admin ye dekh sakta hai');
-  $('userList').innerHTML=allUsers.map(u=>`<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}</div>`).join('')||'<div>Abhi koi sub-dealer nahi</div>';
+  $('userList').innerHTML=allUsers.map(u=>{const dl=u.role==='sub'?daysLeft(u.exp||''):null;
+    const expLine=u.role==='sub'?`<div style="margin:4px 0;color:${u.exp?(dl<0?'#d93a3a':dl<=3?'#d93a3a':'#556'):'#556'};font-weight:${u.exp&&dl<=3?700:400}">⏰ ${u.exp?('Expire: '+fd(u.exp)+' — '+(dl>0?dl+' din baqi':dl===0?'aaj akhri din':'EXPIRED, login band hai')):'Koi expiry nahi (hamesha active)'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input type="date" id="exp_${esc(u.username)}" value="${esc(u.exp||'')}" style="width:auto;padding:6px">
+    <button class="btn" style="padding:4px 8px" onclick="setSubExp('${esc(u.username)}')">Expiry set karein</button>
+    <button class="btn g" style="padding:4px 8px" onclick="extendSubExp('${esc(u.username)}',30)">✅ Active karein (+30 din)</button>
+    ${u.exp?`<button class="btn x" style="padding:4px 8px" onclick="clearSubExp('${esc(u.username)}')">Expiry khatam</button>`:''}</div>`:'';
+    return `<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}${u.role==='worker'?` <button class="btn" style="padding:4px 8px" onclick="toggleBill('${esc(u.username)}',${u.bill?0:1})">Billing: ${u.bill?'ON':'OFF'}</button>`:''}${expLine}</div>`}).join('')||'<div>Abhi koi sub-dealer nahi</div>';
   openM('adminM');
 }
 async function addSub(){
   const un=$('aUser').value.trim().toLowerCase(), nm=$('aFullName').value.trim(), pw=$('aPw').value, role=$('aRole').value;
   if(!un||!nm||!pw) return alert('Username, naam aur password likhein');
-  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role,hash:String(H('sisp|'+pw))})});
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role,bill:$('aBill').checked?1:0,exp:role==='sub'?$('aExp').value:'',hash:String(H('sisp|'+pw))})});
   const j=await r.json();
   if(j.ok){ alert(un+' ban gaya. Us ko ye link aur ye password dein: '+un+' / '+pw); closeM(); loadSheet(); }
   else alert('Nahi bana: '+(j.error||'error'));
@@ -263,6 +332,17 @@ async function setSubPw(un){
   if(j.ok) alert(un+' ka password badal gaya. Us ko naya password dein: '+pw);
   else alert('Password nahi badla: '+(j.error||'error'));
 }
+async function postSetExp(un,exp){
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setexp',username:un,exp})});
+  const j=await r.json();
+  if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.exp=exp; alert(exp?(un+' ki expiry '+fd(exp)+' set ho gayi ('+daysLeft(exp)+' din baqi).'):(un+' ki expiry khatam ho gayi, hamesha active rahega.')); openAdmin(); loadSheet(true); }
+  else alert('Expiry nahi lagi: '+(j.error||'error'));
+}
+function setSubExp(un){ const v=$('exp_'+un).value; if(!v)return alert('Pehle date chunein'); postSetExp(un,v); }
+function extendSubExp(un,days){ const u=allUsers.find(x=>x.username===un); const base=(u&&u.exp&&u.exp>today())?u.exp:today();
+  const d=new Date(base+'T00:00:00'); d.setDate(d.getDate()+days);
+  postSetExp(un,d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())); }
+function clearSubExp(un){ if(confirm(un+' ki expiry khatam kar dein? Wo hamesha active rahega.'))postSetExp(un,''); }
 async function saveSettings(){
   const ps=paySet();
   ps.comp=$('sComp').value.trim();
@@ -282,9 +362,15 @@ async function saveSettings(){
 function applyBrand(){ $('brandH').textContent=brand(); document.title=brand()+' - Billing'; }
 function init(){
   $('adminBtn').style.display=curUser.role==='owner'?'block':'none';
+  $('workerBtn').style.display=(curUser.role==='owner'||curUser.role==='sub')?'block':'none';
+  $('munafaBtn').style.display=curUser.role==='worker'?'none':'block';
+  document.body.classList.toggle('lineOnly',curUser.role==='worker'&&!curUser.bill);
+  keepAwake();
+  if(liveTimer)clearInterval(liveTimer);
+  liveTimer=setInterval(()=>{ if(document.visibilityState==='visible') loadSheet(true); },10000);
   document.querySelectorAll('.ownerOnly').forEach(b=>b.style.display=curUser.role==='owner'?'block':'none');
   const ps=paySet(); $('sComp').value=ps.comp||''; $('sName').value=curUser.name||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title;
-  applyBrand(); applyNotice(); $('sNoticeW').style.display=curUser.role==='owner'?'block':'none'; $('sNotice').value=noticeTxt;
+  applyBrand(); applyNotice(); applySubExp(); $('sNoticeW').style.display=curUser.role==='owner'?'block':'none'; $('sNotice').value=noticeTxt;
   localStorage.removeItem('si_url');
   $('worker').value=localStorage.getItem('si_w')||'';
   const n=new Date(),cm=n.getFullYear()+'-'+p2(n.getMonth()+1);let y=2026,m=1;
@@ -350,6 +436,7 @@ function render(){
   const ef=$('expF').value, showExps=curUser.role==='owner'&&ef&&ef!=='All'?exps.filter(e=>String(e.worker||'')===ef):exps;
   const et=showExps.reduce((a,e)=>a+(+e.amt||0),0);
   $('eTot').textContent=et; $('eCnt').textContent=showExps.length;
+  updateTaskBadge();
   $('expList').innerHTML=showExps.slice().reverse().map((e,i)=>{const idx=exps.indexOf(e);return `<div style="padding:6px 0;border-top:1px solid #e3e8ef;cursor:pointer" onclick="expDetail(${idx})">${esc(e.date||'')} | <b>${esc(e.what)}</b> | Rs. ${e.amt} <button class="btn r" style="padding:4px 8px;flex:none" onclick="event.stopPropagation();delExp(${idx})">Delete</button></div>`}).join('')||'<div style="color:#777">Abhi koi kharcha nahi</div>';
 }
 function saveExp(){
@@ -400,14 +487,15 @@ function custOpen(id){
   $('cTitle').textContent=id?'Customer edit karein':'Naya customer';
   $('cArea').innerHTML=areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');
   $('cName').value=c.name||'';$('cPhone').value=c.phone||'';$('cPkg').value=c.pkg||'';$('cBill').value=c.bill||'';
+  $('cPole').innerHTML='<option value="">Pole nahi</option>'+poles.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.area?' ('+esc(x.area)+')':''}</option>`).join(''); $('cPole').value=c.pole||'';
   $('cSince').value=c.since||(id?'':$('month').value);$('cStat').value=c.status||'Active';$('cExp').value=c.exp||'';$('cPrev').value=c.prev||'';$('cConn').value=c.conn||'';if(c.area)$('cArea').value=c.area;openM('custM');
 }
-function qCust(c,del){q.push({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',own:c.own||curUser.scope,conn:c.conn||0,del:del?1:0});S('si_q',q);S('si_custs',custs)}
+function qCust(c,del){q.push({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',own:c.own||curUser.scope,conn:c.conn||0,loc:c.loc||'',pole:c.pole||'',del:del?1:0});S('si_q',q);S('si_custs',custs)}
 function saveCust(){
   const name=$('cName').value.trim(),bill=+$('cBill').value;
   if(!name||!(bill>0))return alert('Naam aur bill dono likhein');
   if(!editId){const dup=dupFind(custs,name);if(dup&&!confirm('⚠️ Ye naam pehle se hai: '+dup.name+' ('+(dup.area||'')+', Rs. '+dup.bill+').\nPhir bhi naya customer banana hai?'))return}
-  const o={name,phone:$('cPhone').value.trim(),area:$('cArea').value,pkg:$('cPkg').value.trim(),bill,since:$('cSince').value,status:$('cStat').value,exp:$('cExp').value,prev:+$('cPrev').value||0,conn:+$('cConn').value||0};
+  const o={name,phone:$('cPhone').value.trim(),area:$('cArea').value,pkg:$('cPkg').value.trim(),bill,since:$('cSince').value,status:$('cStat').value,exp:$('cExp').value,prev:+$('cPrev').value||0,conn:+$('cConn').value||0,pole:$('cPole').value};
   let c;
   if(editId){c=custs.find(x=>x.id===editId);if((+c.bill||0)!==o.bill){o.prev=carry(c,$('month').value);o.pm=$('month').value}else{o.pm=o.prev?(c.prev===o.prev&&c.pm?c.pm:$('month').value):(c.pm||'')}Object.assign(c,o)}else{c={id:Date.now(),...o,own:curUser.scope,pm:o.prev?$('month').value:''};custs.push(c)}
   qCust(c);closeM();render();sync();
@@ -420,7 +508,7 @@ function addArea(){
 function detail(id){
   cur=id;const c=custs.find(x=>x.id===id);$('dName').textContent=c.name;
   const hs=Object.keys(pays).filter(k=>k.endsWith('_'+id)).sort().reverse().map(k=>{const p=pays[k];return`<div class="hist"><b>${mlabel(k.split('_')[0])}</b>: Rs. ${p.paid} / ${c.bill}<br><small>${esc(p.date)} (${esc(p.worker)})</small></div>`}).join('');
-  $('dBody').innerHTML=`Phone: <b>${esc(c.phone||'-')}</b><br>Muhalla: <b>${esc(c.area)}</b><br>Package: <b>${esc(c.pkg||'-')}</b><br>Connection: <b>${esc(c.since||'-')}</b> | Status: <b>${esc(c.status||'Active')}</b><br>Expire date: <b>${esc(c.exp?fd(c.exp):'-')}</b><br>Pichhla baqaya: <b>Rs. ${c.prev||0}</b><br>Monthly bill: <b>Rs. ${c.bill}</b>${c.conn?`<br>Connection fee: <b>Rs. ${c.conn}</b> (sirf pehli dafa, bill mein nahi judti)`:''}<br><br><b>Payment history</b>${hs||'<div class="hist">Abhi koi payment nahi</div>'}`;
+  $('dBody').innerHTML=`📍 Location: <b>${c.loc?'save hai':'nahi hai'}</b> <button class="btn" style="padding:5px 9px;flex:none" onclick="locSave(${c.id})">Location save karo</button> ${c.loc?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="locOpen(${c.id})">Map kholein</button>`:''} <button class="btn x" style="padding:5px 9px;flex:none" onclick="locPaste(${c.id})">WhatsApp link paste</button><br>🗼 Pole: <b>${esc(c.pole||'-')}</b><br><button class="btn" style="padding:6px 10px;flex:none" onclick="openComplaint(${c.id})">🛠️ Shikayat add karein</button><br><br>Phone: <b>${esc(c.phone||'-')}</b><br>Muhalla: <b>${esc(c.area)}</b><br>Package: <b>${esc(c.pkg||'-')}</b><br>Connection: <b>${esc(c.since||'-')}</b> | Status: <b>${esc(c.status||'Active')}</b><br>Expire date: <b>${esc(c.exp?fd(c.exp):'-')}</b><br>Pichhla baqaya: <b>Rs. ${c.prev||0}</b><br>Monthly bill: <b>Rs. ${c.bill}</b>${c.conn?`<br>Connection fee: <b>Rs. ${c.conn}</b> (sirf pehli dafa, bill mein nahi judti)`:''}<br><br><b>Payment history</b>${hs||'<div class="hist">Abhi koi payment nahi</div>'}`;
   openM('detM');
 }
 function delCust(){
@@ -476,7 +564,7 @@ function setUrl(){
 }
 function syncAll(){
   if(!U())return alert('Pehle Google Sheet URL set karein');
-  q=[{t:'reset'}];q=q.concat(custs.map(c=>({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',conn:c.conn||0,del:0})));
+  q=[{t:'reset'}];q=q.concat(custs.map(c=>({t:'cust',id:c.id,name:c.name,phone:c.phone||'',area:c.area,pkg:c.pkg||'',bill:c.bill,status:c.status||'Active',since:c.since||'',exp:c.exp||'',prev:c.prev||0,pm:c.pm||'',own:c.own||curUser.scope,conn:c.conn||0,loc:c.loc||'',pole:c.pole||'',del:0})));
   exps.forEach(e=>q.push({t:'exp',id:String(e.id),date:e.date,what:e.what,amt:e.amt}));
   Object.keys(pays).forEach(k=>{const[m,id]=k.split('_'),c=custs.find(x=>x.id==id);if(!c)return;const p=pays[k];
     q.push({t:'pay',key:k,month:m,id:c.id,name:c.name,area:c.area,phone:c.phone||'',pkg:c.pkg||'',bill:c.bill,paid:p.paid,rem:st(c,m).rem,status:st(c,m).s,date:p.date,worker:p.worker})});
@@ -534,28 +622,147 @@ Best Regards, ${brand()}`;
   recPh=c.phone||'';$('recT').textContent=recMsg;$('recWa').style.display=recPh?'block':'none';openM('recM');
 }
 function recWa(){let ph=recPh.replace(/\D/g,'');if(ph[0]==='0')ph='92'+ph.slice(1);window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(recMsg),'_blank')}
-async function loadSheet(){
+
+// ===== Naye hisse: Location, Stock, Pole, Munafa, Kaam/Shikayat, Worker =====
+function updateTaskBadge(){ const n=tasks.filter(t=>t.status!=='done').length; const b=$('taskBadge'); if(b){b.style.display=n?'inline-block':'none';b.textContent=n;} }
+function qItem(it){ q.push(it); S('si_q',q); sync(); }
+function locSave(id){ const c=custs.find(x=>x.id===id); if(!navigator.geolocation)return alert('Phone location nahi de raha');
+  bar('Location le rahe hain...','#ffc107','#000');
+  navigator.geolocation.getCurrentPosition(pos=>{ c.loc=pos.coords.latitude.toFixed(6)+','+pos.coords.longitude.toFixed(6); qCust(c); bar('Location save ho gayi ✓','#1f9d55','#fff',3000); detail(id); },
+  ()=>bar('Location nahi mili. Phone ki location ON kar ke dobara koshish karein.','#d93a3a','#fff',4500),{enableHighAccuracy:true,timeout:15000}); }
+function locPaste(id){ const c=custs.find(x=>x.id===id); const v=prompt('Customer ki WhatsApp location ka link paste karein:',c.loc&&c.loc.startsWith('http')?c.loc:''); if(v===null)return; c.loc=v.trim(); qCust(c); detail(id); }
+function locOpen(id){ const c=custs.find(x=>x.id===id); if(!c.loc)return;
+  const url=c.loc.startsWith('http')?c.loc:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.loc);
+  window.open(url,'_blank'); }
+
+function openStock(){ renderStock(); openM('stockM'); }
+function renderStock(){ $('stockBody').innerHTML=stocks.map(x=>`<div class="taskRow"><b>${esc(x.name)}</b> - Tadaad: <b>${x.qty}</b>${curUser.role==='owner'?' <small>('+esc(x.own)+')</small>':''}
+  <button class="btn" style="padding:4px 9px;flex:none" onclick="stockQty('${x.id}',1)">+</button> <button class="btn" style="padding:4px 9px;flex:none" onclick="stockQty('${x.id}',-1)">−</button>
+  <button class="btn r" style="padding:4px 9px;flex:none" onclick="delStock('${x.id}')">Delete</button></div>`).join('')||'<div style="color:#777;padding:10px">Abhi stock khali hai</div>'; }
+function addStock(){ const name=$('stName').value.trim(),qty=+$('stQty').value||0; if(!name)return alert('Cheez ka naam likhein');
+  const it={id:String(Date.now()),name,qty,own:curUser.scope}; stocks.push(it); S('si_stock',stocks);
+  qItem({t:'stock',...it}); $('stName').value='';$('stQty').value=''; renderStock(); }
+function stockQty(id,d){ const x=stocks.find(v=>v.id===id); if(!x)return; x.qty=Math.max(0,(+x.qty||0)+d); S('si_stock',stocks); qItem({t:'stock',id:x.id,name:x.name,qty:x.qty,own:x.own}); renderStock(); }
+function delStock(id){ if(!confirm('Ye stock delete karein?'))return; const x=stocks.find(v=>v.id===id); stocks=stocks.filter(v=>v.id!==id); S('si_stock',stocks); qItem({t:'stock',id,del:1,own:x?x.own:curUser.scope}); renderStock(); }
+
+function polePhotoPick(inp){ const f=inp.files[0]; if(!f)return; const img=new Image();
+  img.onload=()=>{ const cv=document.createElement('canvas'),sc=Math.min(1,320/img.width); cv.width=img.width*sc; cv.height=img.height*sc;
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); polePhotoTmp=cv.toDataURL('image/jpeg',0.6); bar('Photo tayyar hai, Add dabayein','#1f9d55','#fff',3000); };
+  img.src=URL.createObjectURL(f); }
+function openPoles(){ renderPoles(); openM('poleM'); }
+function renderPoles(){ $('poleBody').innerHTML=poles.map(x=>{const cs=custs.filter(c=>c.pole===x.name&&(curUser.role!=='owner'||(c.own||'owner')===x.own));
+  return `<div class="taskRow"><b>${esc(x.name)}</b>${x.area?' | '+esc(x.area):''} | Customer: <b>${cs.length}</b>${curUser.role==='owner'?' <small>('+esc(x.own)+')</small>':''}
+  ${x.photo?`<br><img src="${x.photo}" style="max-width:100%;border-radius:8px;margin-top:6px">`:''}
+  ${cs.length?'<br><small>'+cs.map(c=>esc(c.name)).join(', ')+'</small>':''}
+  <br><button class="btn r" style="padding:4px 9px;flex:none" onclick="delPole('${x.id}')">Delete</button></div>`}).join('')||'<div style="color:#777;padding:10px">Abhi koi pole nahi</div>'; }
+function addPole(){ const name=$('poName').value.trim(); if(!name)return alert('Pole ka naam likhein, misal MZ1-P1');
+  const it={id:String(Date.now()),name,area:$('poArea').value.trim(),photo:polePhotoTmp,own:curUser.scope}; poles.push(it); S('si_poles',poles);
+  qItem({t:'pole',...it}); polePhotoTmp='';$('poName').value='';$('poArea').value='';$('poPhoto').value=''; renderPoles(); }
+function delPole(id){ if(!confirm('Ye pole delete karein?'))return; const x=poles.find(v=>v.id===id); poles=poles.filter(v=>v.id!==id); S('si_poles',poles); qItem({t:'pole',id,del:1,own:x?x.own:curUser.scope}); renderPoles(); }
+
+function pkgKey(pkg){ const m=String(pkg||'').match(/(\d+)\s*(mb|m\b|mbps)/i); return m?m[1]+'MB':String(pkg||'').trim()||'-'; }
+function openMunafa(){ renderMunafa(); openM('munafaM'); }
+function renderMunafa(){ const m=$('month').value;
+  const mine=custs.filter(c=>(c.own||'owner')===curUser.scope&&c.status!=='Band');
+  let wasool=0; mine.forEach(c=>{const p=pays[m+'_'+c.id]; if(p)wasool+=+p.paid||0;});
+  const byPkg={}; mine.forEach(c=>{const k=pkgKey(c.pkg); byPkg[k]=(byPkg[k]||0)+1;});
+  const rateOf=k=>{const r=rates.find(x=>x.pkg===k); return r?+r.price||0:0;};
+  let comp=0; Object.keys(byPkg).forEach(k=>comp+=byPkg[k]*rateOf(k));
+  const manual=exps.filter(e=>String(e.worker||'')===curUser.scope&&String(e.date||'').slice(0,7)===m).reduce((a,e)=>a+(+e.amt||0),0);
+  const munafa=wasool-comp-manual;
+  $('munafaBody').innerHTML=`<div style="font-size:16px"><b>${mlabel(m)}</b></div>
+  <div class="taskRow">Wasooli: <b>Rs. ${wasool}</b></div>
+  <div class="taskRow">Company kharcha (package rate se): <b>Rs. ${comp}</b></div>
+  <div class="taskRow">Baqi kharcha: <b>Rs. ${manual}</b></div>
+  <div class="taskRow" style="font-size:18px">Munafa: <b style="color:${munafa>=0?'#1f9d55':'#d93a3a'}">Rs. ${munafa}</b></div>
+  <h3 style="margin:12px 0 4px">Package ki company price</h3>
+  <div style="color:#556;font-size:12px">Har package ki company price ek dafa likhein, us package ke sab customers ka kharcha khud add ho jayega.</div>`+
+  Object.keys(byPkg).sort().map(k=>`<div class="taskRow"><b>${esc(k)}</b> - ${byPkg[k]} customer<br><input type="number" id="rate_${esc(k)}" value="${rateOf(k)||''}" placeholder="Company price (Rs.)"></div>`).join('')+
+  `<button class="btn g" style="margin-top:8px" onclick="saveRates()">Price save karein</button>`; }
+async function saveRates(){ const m=$('month').value; const mine=custs.filter(c=>(c.own||'owner')===curUser.scope&&c.status!=='Band');
+  const keys=[...new Set(mine.map(c=>pkgKey(c.pkg)))];
+  rates=keys.map(k=>({pkg:k,price:+($('rate_'+k)||{}).value||0})); S('si_rates',rates);
+  try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setrates',rates})}); }catch(e){}
+  renderMunafa(); bar('Package price save ho gayi ✓','#1f9d55','#fff',3000); }
+
+function workerOpts(sel){ const ws=allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u));
+  return '<option value="">Worker nahi (khud)</option>'+ws.map(u=>`<option value="${esc(u.username)}" ${sel===u.username?'selected':''}>${esc(u.name)} (${esc(u.username)})</option>`).join(''); }
+function openTasks(){ fillTaskForm(); renderTasks(); openM('taskM'); }
+function openComplaint(custId){ fillTaskForm(); $('tType').value='complaint'; if(custId){$('tCust').value=String(custId); tCustFill();} renderTasks(); openM('taskM'); }
+function fillTaskForm(){ const mine=custs.filter(c=>curUser.role!=='owner'||(c.own||'owner')===curUser.scope);
+  $('tCust').innerHTML='<option value="">Customer chunein (shikayat)</option>'+mine.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.area)})</option>`).join('');
+  $('tWorker').innerHTML=workerOpts(''); }
+function tCustFill(){ const c=custs.find(x=>String(x.id)===$('tCust').value); if(!c)return; $('tName').value=c.name;$('tPhone').value=c.phone||'';$('tArea').value=c.area||''; }
+function addTask(){ const type=$('tType').value,detail=$('tDetail').value.trim(),name=$('tName').value.trim();
+  if(!detail&&type!=='new')return alert('Kaam / masla likhein'); if(!name)return alert('Naam likhein');
+  const it={id:String(Date.now()),no:0,type,custId:$('tCust').value||'',custName:name,phone:$('tPhone').value.trim(),area:$('tArea').value.trim(),detail,worker:$('tWorker').value,status:'open',note:'',own:curUser.scope,created:today(),doneDate:''};
+  tasks.push(it); S('si_tasks',tasks); qItem({t:'task',...it});
+  $('tDetail').value='';$('tName').value='';$('tPhone').value='';$('tArea').value='';$('tCust').value='';
+  renderTasks(); bar('Kaam add ho gaya, number sheet se aa jayega ✓','#1f9d55','#fff',3000); setTimeout(()=>loadSheet(true),2500); }
+function taskDone(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
+  const note=prompt('Kaam ho gaya? Note likhein (misal: password change kar diya)',t.note||''); if(note===null)return;
+  t.status='done'; t.note=note; t.doneDate=today(); S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(); }
+function taskReopen(id){ const t=tasks.find(x=>x.id===id); if(!t)return; if(!confirm('Shikayat dobara kholni hai? Wohi purana number rahega.'))return;
+  t.status='open'; t.doneDate=''; S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(); }
+function taskWa(id){ const t=tasks.find(x=>x.id===id); if(!t||!t.phone)return alert('Customer ka phone number nahi hai');
+  let ph=t.phone.replace(/\D/g,''); if(ph[0]==='0')ph='92'+ph.slice(1);
+  const msg=`Assalam-o-Alaikum ${t.custName}!\n\n${brand()}\n\nAap ki shikayat${t.no?' (No. '+t.no+')':''} hal kar di gayi hai, net check kar lein.${t.note?'\n'+t.note:''}\n\nShukriya!\n${brand()}`;
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank'); }
+function renderTasks(){ updateTaskBadge(); const el=$('taskBody'); if(!el)return;
+  const lineOnly=curUser.role==='worker'&&!curUser.bill;
+  let h='';
+  if(!lineOnly){ const m=$('month')?$('month').value:today().slice(0,7);
+    const expd=custs.filter(c=>(curUser.role!=='owner'||(c.own||'owner')===curUser.scope)&&c.status!=='Band'&&c.exp&&c.exp<today()&&st(c,m).rem>0);
+    if(expd.length)h+=`<div class="wasArea">⏰ Expire ho gaye (wasooli) - ${expd.length}</div>`+expd.slice(0,30).map(c=>`<div class="taskRow"><b>${esc(c.name)}</b> | ${esc(c.area)} | Baqaya Rs. ${st(c,m).rem} | Expire ${fd(c.exp)}</div>`).join('');
+  }
+  const open=tasks.filter(t=>t.status!=='done'), done=tasks.filter(t=>t.status==='done').slice(-15).reverse();
+  const row=(t,isDone)=>`<div class="taskRow">${t.type==='complaint'?'🛠️ Shikayat':t.type==='new'?'🆕 New connection':'🧰 Kaam'}${t.no?' <b>No. '+t.no+'</b>':''} - <b>${esc(t.custName)}</b>${t.area?' | '+esc(t.area):''}${t.phone?' | '+esc(t.phone):''}
+    ${t.detail?'<br>'+esc(t.detail):''}${t.worker?'<br><small>Worker: '+esc(t.worker)+'</small>':''}${t.note?'<br><small>Note: '+esc(t.note)+'</small>':''}
+    <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
+      ${t.type==='complaint'?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="taskWa('${t.id}')">📲 Jawab bhejein</button> <button class="btn" style="padding:5px 9px;flex:none" onclick="taskReopen('${t.id}')">Dobara kholein</button>`:''}`
+    :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}</div>`;
+  h+=`<div class="wasArea">Baqi kaam - ${open.length}</div>`+(open.map(t=>row(t,false)).join('')||'<div style="color:#777;padding:8px">Koi baqi kaam nahi 🎉</div>');
+  if(done.length)h+=`<div class="wasArea">Ho gaya</div>`+done.map(t=>row(t,true)).join('');
+  el.innerHTML=h; }
+
+async function addWorker(){ const un=$('wUser').value.trim().toLowerCase(),nm=$('wName').value.trim(),pw=$('wPw').value;
+  if(!un||!nm||!pw)return alert('Username, naam aur password likhein');
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role:'worker',bill:$('wBill').checked?1:0,hash:String(H('sisp|'+pw))})});
+  const j=await r.json();
+  if(j.ok){ alert('Worker ban gaya. Us ko ye dein: '+un+' / '+pw+($('wBill').checked?' (billing dikhegi)':' (sirf complaint/new connection dikhega)')); closeM(); loadSheet(); }
+  else alert('Nahi bana: '+(j.error==='exists'?'ye username pehle se hai':j.error||'error')); }
+async function toggleBill(un,bill){ const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setbill',username:un,bill})});
+  const j=await r.json(); if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.bill=bill; openAdmin(); } else alert('Nahi hua: '+(j.error||'error')); }
+
+async function loadSheet(silent){
   const url=U();if(!url||!navigator.onLine||syncing)return;
-  bar('Sheet se data la rahe hain...','#ffc107','#000');
+  if(!silent)bar('Sheet se data la rahe hain...','#ffc107','#000');
   try{
     const r=await fetch(url+(url.includes('?')?'&':'?')+'action=load&u='+encodeURIComponent(curUser.u)+'&k='+encodeURIComponent(curKey)+'&key='+encodeURIComponent(KEY));
-    const j=await r.json();if(!j.ok)throw 0;
+    const j=await r.json();if(j.error==='expired'){expiredOut(j.exp);return}if(!j.ok)throw 0;
+    if('exp' in j){curUser.exp=j.exp||'';applySubExp()}
     if(j.users) allUsers=j.users;
     if('notice' in j) applyNotice(j.notice||'');
     if(j.setting){ const ps=paySet(); Object.assign(ps, j.setting); S('si_pay_'+curUser.u, ps); $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; applyBrand(); }
     if(!j.custs.length&&custs.length&&curUser.role==='owner'){bar('Sheet khali hai, phone ka data rakha gaya','#e8a317','#000',3500);return}
-    custs=j.custs.map(c=>({id:+c.id,name:String(c.name),phone:String(c.phone||''),area:String(c.area||''),pkg:String(c.pkg||''),bill:+c.bill,status:c.status==='Band'?'Band':'Active',since:String(c.since||''),exp:String(c.exp||''),prev:+c.prev||0,pm:String(c.pm||''),own:String(c.own||'owner'),conn:+c.conn||0}));
+    custs=j.custs.map(c=>({id:+c.id,name:String(c.name),phone:String(c.phone||''),area:String(c.area||''),pkg:String(c.pkg||''),bill:+c.bill,status:c.status==='Band'?'Band':'Active',since:String(c.since||''),exp:String(c.exp||''),prev:+c.prev||0,pm:String(c.pm||''),own:String(c.own||'owner'),conn:+c.conn||0,loc:String(c.loc||''),pole:String(c.pole||'')}));
     const ids=new Set(custs.map(c=>c.id)),oldp=pays;pays={};
     j.pays.forEach(p=>{const id=p.key.split('_')[1];if(ids.has(+id)&&+p.paid>0)pays[p.key]={paid:+p.paid,bill:+p.bill||0,date:String(p.date||''),worker:String(p.worker||''),ext:(oldp[p.key]||{}).ext,extn:(oldp[p.key]||{}).extn}});
     if(j.exps) exps=j.exps.filter(e=>curUser.role==='owner'||String(e.worker||'')===curUser.scope).map(e=>({id:String(e.id),date:String(e.date||''),what:String(e.what),amt:+e.amt||0,worker:String(e.worker||'')})); S('si_exp',exps);
+    if(j.stock)stocks=j.stock; if(j.poles)poles=j.poles; if(j.rates)rates=j.rates;
+    if(j.tasks){ const sig=j.tasks.map(t=>t.id+':'+t.status+':'+(t.note||'')).join('|');
+      if(taskSig&&sig!==taskSig)bar('🔔 Kaam update hua hai - Roz ka kaam dekhein','#1f9d55','#fff',5000);
+      taskSig=sig; tasks=j.tasks; }
+    S('si_stock',stocks);S('si_poles',poles);S('si_tasks',tasks);S('si_rates',rates);
     custs.forEach(c=>{if(c.area&&!areas.includes(c.area))areas.push(c.area)});
     S('si_custs',custs);S('si_pays',pays);S('si_areas',areas);
-    bar('Sheet se data aa gaya ✓','#1f9d55','#fff',2500);
+    if(!silent)bar('Sheet se data aa gaya ✓','#1f9d55','#fff',2500);
     if(q.length)await sync();
-  }catch(e){bar('Sheet se data nahi aaya ('+((e&&e.message)?e.message:'server/network')+'). Phone ka data dikha rahe hain.','#d93a3a','#fff',5000)}
-  render();
+  }catch(e){if(!silent)bar('Sheet se data nahi aaya ('+((e&&e.message)?e.message:'server/network')+'). Phone ka data dikha rahe hain.','#d93a3a','#fff',5000)}
+  render(); renderTasks();
 }
 window.addEventListener('online',sync);
+autoLogin();
 </script>
 </body>
 </html>
