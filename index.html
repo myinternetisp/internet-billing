@@ -41,9 +41,13 @@ label{font-size:12px;font-weight:700;color:#556}
 #subExp{display:none;background:#fff3cd;color:#7a5200;padding:9px 12px;font-weight:700;font-size:14px;text-align:center;border-bottom:2px solid #e8a317}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .suggWrap{position:relative}
-#sugg{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #c9d1dc;border-radius:10px;box-shadow:0 6px 18px #0003;z-index:60;overflow:hidden}
-#sugg button{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eef1f5;padding:11px 12px;font-size:15px}
-#sugg button:first-child{border-top:0}
+#sugg,#tSugg{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #c9d1dc;border-radius:10px;box-shadow:0 6px 18px #0003;z-index:60;overflow:hidden}
+#sugg button,#tSugg button{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eef1f5;padding:11px 12px;font-size:15px}
+#sugg button:first-child,#tSugg button:first-child{border-top:0}
+#liveDot{display:inline-flex;align-items:center;gap:5px;background:#ffffff26;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;vertical-align:middle}
+#liveDot i{width:10px;height:10px;border-radius:50%;background:#9aa7b5;display:inline-block}
+#liveDot.on i{background:#2ee06f;box-shadow:0 0 7px #2ee06f}
+#liveDot.off i{background:#ff5252;box-shadow:0 0 7px #ff5252}
 #wasPrint{display:none}
 .wasArea{font-weight:800;background:#eef4fb;padding:5px 8px;margin-top:10px;border-radius:6px}
 .wasRow{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-bottom:1px solid #eef1f5;font-size:14px}
@@ -63,7 +67,7 @@ label{font-size:12px;font-weight:700;color:#556}
 </div>
 
 <div id="app" style="display:none">
-  <div class="hdr"><div style="display:flex;align-items:center;gap:10px"><svg width="42" height="42" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#ffffff"/><path d="M28 52a46 46 0 0 1 64 0" stroke="#0b4fa8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 66a32 32 0 0 1 44 0" stroke="#00b4d8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M48 80a18 18 0 0 1 24 0" stroke="#1f9d55" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="7" fill="#0a2a6b"/></svg><div><h1 id="brandH">Billing App for ISP</h1><small>Billing Collection</small></div></div><div><button onclick="loadSheet()">🔄</button> <button onclick="openM('menuM')">⋮</button></div></div>
+  <div class="hdr"><div style="display:flex;align-items:center;gap:10px"><svg width="42" height="42" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#ffffff"/><path d="M28 52a46 46 0 0 1 64 0" stroke="#0b4fa8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 66a32 32 0 0 1 44 0" stroke="#00b4d8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M48 80a18 18 0 0 1 24 0" stroke="#1f9d55" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="7" fill="#0a2a6b"/></svg><div><h1 id="brandH">Billing App for ISP</h1><small>Billing Collection</small></div></div><div><span id="liveDot" title="Live connection"><i></i><span id="liveTxt">Live…</span></span> <button onclick="loadSheet()">🔄</button> <button onclick="openM('menuM')">⋮</button></div></div>
   <div id="ticker"><div id="tickerIn"></div></div>
   <div id="subExp"></div>
   <div id="bar"></div>
@@ -149,10 +153,12 @@ label{font-size:12px;font-weight:700;color:#556}
     <div class="m" id="wasM"><h3>📋 Wasooli list</h3><div id="wasBody" style="font-size:14px"></div>
       <div class="mb"><button class="btn" onclick="printWas()">🖨️ Print</button><button class="btn g" onclick="shareWas()">📲 Share</button><button class="btn x" onclick="closeM()">Band</button></div></div>
 
-    <div class="m" id="taskM"><h3>🧰 Roz ka kaam</h3><div id="taskBody" style="font-size:14px"></div>
+    <div class="m" id="taskM"><h3>🧰 Roz ka kaam</h3><div id="panelTickBox" style="display:none"></div><div id="taskBody" style="font-size:14px"></div>
       <h3 style="margin-top:8px">Naya kaam / shikayat</h3>
       <label>Qism</label><select id="tType"><option value="complaint">Shikayat</option><option value="new">New connection</option><option value="task">Kaam</option></select>
-      <label>Customer (shikayat ke liye)</label><select id="tCust" onchange="tCustFill()"></select>
+      <label>Customer (shikayat ke liye) - naam likhein</label>
+      <div class="suggWrap"><input id="tCustSearch" placeholder="🔍 Customer ka naam likhein" autocomplete="off" oninput="tSugg()" onfocus="tSugg()" onblur="setTimeout(()=>{$('tSugg').style.display='none'},200)"><div id="tSugg"></div></div>
+      <select id="tCust" onchange="tCustFill()"></select>
       <input id="tName" placeholder="Naam"><input id="tPhone" type="tel" placeholder="Phone (03xx...)"><input id="tArea" placeholder="Muhalla / area">
       <input id="tDetail" placeholder="Kaam / masla likhein">
       <label>Worker ko dein</label><select id="tWorker"></select>
@@ -219,6 +225,7 @@ let areas=L('si_areas',[]),custs=L('si_custs',[]),pays=L('si_pays',{}),q=L('si_q
 let curUser={u:'owner',role:'owner',scope:'owner',name:'Owner',bill:1}, curKey='', allUsers=[];
 let stocks=L('si_stock',[]),poles=L('si_poles',[]),tasks=L('si_tasks',[]),rates=L('si_rates',[]),taskSig='',polePhotoTmp='',liveTimer=null,wakeLock=null;
 let noticeTxt=L('si_notice','');
+let panelTick=L('si_panels',[]); // owner: jin panel/sub-dealer ko tick kiya, sirf un ki shikayat saamne
 function daysLeft(exp,td){ if(!exp)return null; const a=Date.parse(exp+'T00:00:00Z'),b=Date.parse((td||today())+'T00:00:00Z'); return Math.round((a-b)/86400000); }
 function applySubExp(){ const el=$('subExp'); if(!el)return;
   if(curUser.role!=='sub'||!curUser.exp){el.style.display='none';return}
@@ -262,8 +269,8 @@ function clearUserCache(u){
   const prev=localStorage.getItem('si_user');
   if(prev && prev!==u){
     // Dusra user login kar raha hai - pehle user ka phone mein save data hata dein, warna us ke customers dikhen ge
-    ['si_custs','si_pays','si_areas','si_exp','si_q','si_stock','si_poles','si_tasks','si_rates'].forEach(k=>localStorage.removeItem(k));
-    custs=[]; pays={}; areas=[]; exps=[]; q=[]; stocks=[]; poles=[]; tasks=[]; rates=[];
+    ['si_custs','si_pays','si_areas','si_exp','si_q','si_stock','si_poles','si_tasks','si_rates','si_panels'].forEach(k=>localStorage.removeItem(k));
+    custs=[]; pays={}; areas=[]; exps=[]; q=[]; stocks=[]; poles=[]; tasks=[]; rates=[]; panelTick=[];
   }
   localStorage.setItem('si_user',u);
 }
@@ -289,7 +296,7 @@ async function autoLogin(){
 }
 function logout(){ if(!confirm('Logout karna hai?'))return; localStorage.removeItem('si_session'); location.reload(); }
 async function keepAwake(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); setLive(null); });
 async function openAdmin(){
   if(curUser.role!=='owner') return alert('Sirf admin ye dekh sakta hai');
   $('userList').innerHTML=allUsers.map(u=>{const dl=u.role==='sub'?daysLeft(u.exp||''):null;
@@ -351,7 +358,7 @@ async function saveSettings(){
   ps.iban=$('sIban').value.trim()||ps.iban; ps.title=$('sTitle').value.trim()||ps.title;
   S('si_pay_'+curUser.u,ps);
   const payload={u:curUser.u,k:curKey,act:'setsettings',comp:ps.comp,jazz:ps.jazz,easy:ps.easy,bankName:ps.bankName,bank:ps.bank,iban:ps.iban,title:ps.title};
-  if(curUser.role==='owner'){payload.notice=$('sNotice').value.trim();applyNotice(payload.notice)}
+  if(curUser.role==='owner'){payload.notice=$('sNotice').value.trim();applyNotice(payload.notice);payload.panels=panelTick.join(',')}
   try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); }catch(e){}
   if($('sPw').value){
     const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setpw',hash:String(H('sisp|'+$('sPw').value))})});
@@ -624,7 +631,24 @@ Best Regards, ${brand()}`;
 function recWa(){let ph=recPh.replace(/\D/g,'');if(ph[0]==='0')ph='92'+ph.slice(1);window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(recMsg),'_blank')}
 
 // ===== Naye hisse: Location, Stock, Pole, Munafa, Kaam/Shikayat, Worker =====
-function updateTaskBadge(){ const n=tasks.filter(t=>t.status!=='done').length; const b=$('taskBadge'); if(b){b.style.display=n?'inline-block':'none';b.textContent=n;} }
+function panelOwns(){ return curUser.role==='owner'?['owner',...panelTick]:[curUser.scope]; }
+function taskVis(t){ return curUser.role!=='owner'||panelOwns().includes(t.own||'owner'); }
+function setLive(ok){ const el=$('liveDot'); if(!el)return; el.className=ok===null?'':ok?'on':'off'; $('liveTxt').textContent=ok===null?'Live…':ok?'Live':'Offline'; }
+window.addEventListener('offline',()=>setLive(false));
+function renderPanelTicks(){ const box=$('panelTickBox'); if(!box)return;
+  if(curUser.role!=='owner'){box.style.display='none';return}
+  const subs=allUsers.filter(u=>u.role==='sub');
+  box.style.display='block';
+  box.innerHTML='<div class="wasArea">📌 Panel tick karein - sirf tick walon ki shikayat saamne rahegi</div>'+
+    '<label class="chk" style="padding:5px 2px"><input type="checkbox" checked disabled> Mere apne (Owner)</label>'+
+    (subs.map(u=>`<label class="chk" style="padding:5px 2px"><input type="checkbox" ${panelTick.includes(u.username)?'checked':''} onchange="togglePanel('${esc(u.username)}',this.checked)"> ${esc(u.name)} (${esc(u.username)})</label>`).join('')||'<div style="color:#777;padding:6px">Abhi koi sub-dealer panel nahi</div>');
+}
+async function togglePanel(un,on){ panelTick=on?[...new Set([...panelTick,un])]:panelTick.filter(x=>x!==un); S('si_panels',panelTick);
+  renderTasks(); fillTaskForm();
+  const ps=paySet();
+  try{ await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setsettings',comp:ps.comp,jazz:ps.jazz,easy:ps.easy,bankName:ps.bankName,bank:ps.bank,iban:ps.iban,title:ps.title,notice:noticeTxt,panels:panelTick.join(',')})}); }catch(e){}
+}
+function updateTaskBadge(){ const n=tasks.filter(t=>t.status!=='done'&&taskVis(t)).length; const b=$('taskBadge'); if(b){b.style.display=n?'inline-block':'none';b.textContent=n;} }
 function qItem(it){ q.push(it); S('si_q',q); sync(); }
 function locSave(id){ const c=custs.find(x=>x.id===id); if(!navigator.geolocation)return alert('Phone location nahi de raha');
   bar('Location le rahe hain...','#ffc107','#000');
@@ -688,16 +712,27 @@ async function saveRates(){ const m=$('month').value; const mine=custs.filter(c=
 function workerOpts(sel){ const ws=allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u));
   return '<option value="">Worker nahi (khud)</option>'+ws.map(u=>`<option value="${esc(u.username)}" ${sel===u.username?'selected':''}>${esc(u.name)} (${esc(u.username)})</option>`).join(''); }
 function openTasks(){ fillTaskForm(); renderTasks(); openM('taskM'); }
-function openComplaint(custId){ fillTaskForm(); $('tType').value='complaint'; if(custId){$('tCust').value=String(custId); tCustFill();} renderTasks(); openM('taskM'); }
-function fillTaskForm(){ const mine=custs.filter(c=>curUser.role!=='owner'||(c.own||'owner')===curUser.scope);
-  $('tCust').innerHTML='<option value="">Customer chunein (shikayat)</option>'+mine.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.area)})</option>`).join('');
+function openComplaint(custId){ fillTaskForm(custId); $('tType').value='complaint'; if(custId){$('tCust').value=String(custId); tCustFill();} renderTasks(); openM('taskM'); }
+function taskCusts(extraId){ const owns=panelOwns();
+  return custs.filter(c=>owns.includes(c.own||'owner')||(extraId&&String(c.id)===String(extraId)))
+    .sort((a,b)=>a.name.localeCompare(b.name)); }
+function fillTaskForm(extraId){ const mine=taskCusts(extraId);
+  const cur=$('tCust').value;
+  $('tCust').innerHTML='<option value="">Customer chunein (shikayat)</option>'+mine.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.area)})${curUser.role==='owner'&&c.own&&c.own!=='owner'?' ['+esc(c.own)+']':''}</option>`).join('');
+  if(cur&&mine.some(c=>String(c.id)===cur))$('tCust').value=cur;
   $('tWorker').innerHTML=workerOpts(''); }
-function tCustFill(){ const c=custs.find(x=>String(x.id)===$('tCust').value); if(!c)return; $('tName').value=c.name;$('tPhone').value=c.phone||'';$('tArea').value=c.area||''; }
+function tSugg(){ const el=$('tSugg'),t=$('tCustSearch').value; const ms=matchNames(taskCusts(),t);
+  if(!ms.length){el.style.display='none';return}
+  el.innerHTML=ms.map(c=>`<button type="button" onclick="pickTCust(${c.id})"><b>${esc(c.name)}</b> <span style="color:#556">${esc(c.area)}${curUser.role==='owner'&&c.own&&c.own!=='owner'?' | '+esc(c.own):''}</span></button>`).join('');
+  el.style.display='block'; }
+function pickTCust(id){ fillTaskForm(id); $('tCust').value=String(id); $('tSugg').style.display='none'; tCustFill(); }
+function tCustFill(){ const c=custs.find(x=>String(x.id)===$('tCust').value); if(!c)return; $('tName').value=c.name;$('tPhone').value=c.phone||'';$('tArea').value=c.area||''; $('tCustSearch').value=c.name; }
 function addTask(){ const type=$('tType').value,detail=$('tDetail').value.trim(),name=$('tName').value.trim();
   if(!detail&&type!=='new')return alert('Kaam / masla likhein'); if(!name)return alert('Naam likhein');
-  const it={id:String(Date.now()),no:0,type,custId:$('tCust').value||'',custName:name,phone:$('tPhone').value.trim(),area:$('tArea').value.trim(),detail,worker:$('tWorker').value,status:'open',note:'',own:curUser.scope,created:today(),doneDate:''};
+  const selCust=custs.find(x=>String(x.id)===$('tCust').value);
+  const it={id:String(Date.now()),no:0,type,custId:$('tCust').value||'',custName:name,phone:$('tPhone').value.trim(),area:$('tArea').value.trim(),detail,worker:$('tWorker').value,status:'open',note:'',own:selCust?(selCust.own||curUser.scope):curUser.scope,created:today(),doneDate:''};
   tasks.push(it); S('si_tasks',tasks); qItem({t:'task',...it});
-  $('tDetail').value='';$('tName').value='';$('tPhone').value='';$('tArea').value='';$('tCust').value='';
+  $('tDetail').value='';$('tName').value='';$('tPhone').value='';$('tArea').value='';$('tCust').value='';$('tCustSearch').value='';
   renderTasks(); bar('Kaam add ho gaya, number sheet se aa jayega ✓','#1f9d55','#fff',3000); setTimeout(()=>loadSheet(true),2500); }
 function taskDone(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
   const note=prompt('Kaam ho gaya? Note likhein (misal: password change kar diya)',t.note||''); if(note===null)return;
@@ -715,14 +750,14 @@ function taskWa(id){ const t=tasks.find(x=>x.id===id); if(!t||!t.phone)return al
   let ph=t.phone.replace(/\D/g,''); if(ph[0]==='0')ph='92'+ph.slice(1);
   const msg=`Assalam-o-Alaikum ${t.custName}!\n\n${brand()}\n\nAap ki shikayat${t.no?' (No. '+t.no+')':''} hal kar di gayi hai, net check kar lein.${t.note?'\n'+t.note:''}\n\nShukriya!\n${brand()}`;
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank'); }
-function renderTasks(){ updateTaskBadge(); const el=$('taskBody'); if(!el)return;
+function renderTasks(){ updateTaskBadge(); renderPanelTicks(); const el=$('taskBody'); if(!el)return;
   const lineOnly=curUser.role==='worker'&&!curUser.bill;
   let h='';
   if(!lineOnly){ const m=$('month')?$('month').value:today().slice(0,7);
     const expd=custs.filter(c=>(curUser.role!=='owner'||(c.own||'owner')===curUser.scope)&&c.status!=='Band'&&c.exp&&c.exp<today()&&st(c,m).rem>0);
     if(expd.length)h+=`<div class="wasArea">⏰ Expire ho gaye (wasooli) - ${expd.length}</div>`+expd.slice(0,30).map(c=>`<div class="taskRow"><b>${esc(c.name)}</b> | ${esc(c.area)} | Baqaya Rs. ${st(c,m).rem} | Expire ${fd(c.exp)}</div>`).join('');
   }
-  const open=tasks.filter(t=>t.status!=='done'), done=tasks.filter(t=>t.status==='done').slice(-15).reverse();
+  const vis=tasks.filter(taskVis); const open=vis.filter(t=>t.status!=='done'), done=vis.filter(t=>t.status==='done').slice(-15).reverse();
   const row=(t,isDone)=>`<div class="taskRow">${t.type==='complaint'?'🛠️ Shikayat':t.type==='new'?'🆕 New connection':'🧰 Kaam'}${t.no?' <b>No. '+t.no+'</b>':''} - <b>${esc(t.custName)}</b>${t.area?' | '+esc(t.area):''}${t.phone?' | '+esc(t.phone):''}
     ${t.detail?'<br>'+esc(t.detail):''}${t.worker?'<br><small>Worker: '+esc(t.worker)+'</small>':''}${t.note?'<br><small>Note: '+esc(t.note)+'</small>':''}
     <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
@@ -743,7 +778,7 @@ async function toggleBill(un,bill){ const r=await fetch(U(),{method:'POST',heade
   const j=await r.json(); if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.bill=bill; openAdmin(); } else alert('Nahi hua: '+(j.error||'error')); }
 
 async function loadSheet(silent){
-  const url=U();if(!url||!navigator.onLine||syncing)return;
+  const url=U();if(!url||syncing)return; if(!navigator.onLine){setLive(false);return}
   if(!silent)bar('Sheet se data la rahe hain...','#ffc107','#000');
   try{
     const r=await fetch(url+(url.includes('?')?'&':'?')+'action=load&u='+encodeURIComponent(curUser.u)+'&k='+encodeURIComponent(curKey)+'&key='+encodeURIComponent(KEY));
@@ -751,7 +786,7 @@ async function loadSheet(silent){
     if('exp' in j){curUser.exp=j.exp||'';applySubExp()}
     if(j.users) allUsers=j.users;
     if('notice' in j) applyNotice(j.notice||'');
-    if(j.setting){ const ps=paySet(); Object.assign(ps, j.setting); S('si_pay_'+curUser.u, ps); $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; applyBrand(); }
+    if(j.setting){ if(curUser.role==='owner'&&j.setting.panels!==undefined){panelTick=String(j.setting.panels||'').split(',').map(x=>x.trim()).filter(Boolean);S('si_panels',panelTick);} const ps=paySet(); const stg={...j.setting}; delete stg.panels; Object.assign(ps, stg); S('si_pay_'+curUser.u, ps); $('sComp').value=ps.comp||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title; applyBrand(); }
     if(!j.custs.length&&custs.length&&curUser.role==='owner'){bar('Sheet khali hai, phone ka data rakha gaya','#e8a317','#000',3500);return}
     custs=j.custs.map(c=>({id:+c.id,name:String(c.name),phone:String(c.phone||''),area:String(c.area||''),pkg:String(c.pkg||''),bill:+c.bill,status:c.status==='Band'?'Band':'Active',since:String(c.since||''),exp:String(c.exp||''),prev:+c.prev||0,pm:String(c.pm||''),own:String(c.own||'owner'),conn:+c.conn||0,loc:String(c.loc||''),pole:String(c.pole||'')}));
     const ids=new Set(custs.map(c=>c.id)),oldp=pays;pays={};
@@ -764,9 +799,9 @@ async function loadSheet(silent){
     S('si_stock',stocks);S('si_poles',poles);S('si_tasks',tasks);S('si_rates',rates);
     custs.forEach(c=>{if(c.area&&!areas.includes(c.area))areas.push(c.area)});
     S('si_custs',custs);S('si_pays',pays);S('si_areas',areas);
-    if(!silent)bar('Sheet se data aa gaya ✓','#1f9d55','#fff',2500);
+    setLive(true); if(!silent)bar('Sheet se data aa gaya ✓','#1f9d55','#fff',2500);
     if(q.length)await sync();
-  }catch(e){if(!silent)bar('Sheet se data nahi aaya ('+((e&&e.message)?e.message:'server/network')+'). Phone ka data dikha rahe hain.','#d93a3a','#fff',5000)}
+  }catch(e){setLive(false);if(!silent)bar('Sheet se data nahi aaya ('+((e&&e.message)?e.message:'server/network')+'). Phone ka data dikha rahe hain.','#d93a3a','#fff',5000)}
   render(); renderTasks();
 }
 window.addEventListener('online',sync);
