@@ -704,6 +704,13 @@ function taskDone(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
   t.status='done'; t.note=note; t.doneDate=today(); S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(); }
 function taskReopen(id){ const t=tasks.find(x=>x.id===id); if(!t)return; if(!confirm('Shikayat dobara kholni hai? Wohi purana number rahega.'))return;
   t.status='open'; t.doneDate=''; S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(); }
+function delTask(id){ if(curUser.role==='worker')return alert('Worker complaint delete nahi kar sakta');
+  const t=tasks.find(x=>x.id===id); if(!t)return;
+  if(curUser.role!=='owner'&&(t.own||curUser.scope)!==curUser.scope)return alert('Ye aap ki complaint nahi hai');
+  const lbl=(t.type==='complaint'?'Shikayat':t.type==='new'?'New connection':'Kaam')+(t.no?' No. '+t.no:'')+' - '+(t.custName||'');
+  if(!confirm(lbl+' delete karein? Ye wapas nahi aayegi.'))return;
+  tasks=tasks.filter(x=>x.id!==id); S('si_tasks',tasks); qItem({t:'task',id,del:1,own:t.own||curUser.scope}); renderTasks();
+  bar('Delete ho gaya ✓','#1f9d55','#fff',3000); }
 function taskWa(id){ const t=tasks.find(x=>x.id===id); if(!t||!t.phone)return alert('Customer ka phone number nahi hai');
   let ph=t.phone.replace(/\D/g,''); if(ph[0]==='0')ph='92'+ph.slice(1);
   const msg=`Assalam-o-Alaikum ${t.custName}!\n\n${brand()}\n\nAap ki shikayat${t.no?' (No. '+t.no+')':''} hal kar di gayi hai, net check kar lein.${t.note?'\n'+t.note:''}\n\nShukriya!\n${brand()}`;
@@ -720,7 +727,8 @@ function renderTasks(){ updateTaskBadge(); const el=$('taskBody'); if(!el)return
     ${t.detail?'<br>'+esc(t.detail):''}${t.worker?'<br><small>Worker: '+esc(t.worker)+'</small>':''}${t.note?'<br><small>Note: '+esc(t.note)+'</small>':''}
     <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
       ${t.type==='complaint'?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="taskWa('${t.id}')">📲 Jawab bhejein</button> <button class="btn" style="padding:5px 9px;flex:none" onclick="taskReopen('${t.id}')">Dobara kholein</button>`:''}`
-    :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}</div>`;
+    :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}
+    ${curUser.role!=='worker'?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}</div>`;
   h+=`<div class="wasArea">Baqi kaam - ${open.length}</div>`+(open.map(t=>row(t,false)).join('')||'<div style="color:#777;padding:8px">Koi baqi kaam nahi 🎉</div>');
   if(done.length)h+=`<div class="wasArea">Ho gaya</div>`+done.map(t=>row(t,true)).join('');
   el.innerHTML=h; }
