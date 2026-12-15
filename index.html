@@ -148,6 +148,7 @@ label{font-size:12px;font-weight:700;color:#556}
       <label>Us ka password</label><input id="aPw" placeholder="password">
       <label>Role</label><select id="aRole"><option value="sub">Sub-dealer</option><option value="worker">Worker</option></select>
       <label>Sub-dealer expire date (khali = koi expiry nahi)</label><input id="aExp" type="date">
+      <label>Worker ka mobile number (WhatsApp, sirf worker ke liye)</label><input id="aPhone" type="tel" placeholder="03xx-xxxxxxx">
       <label class="chk"><input type="checkbox" id="aBill" checked> Worker ko billing bhi dikhe (tick OFF = sirf complaint / new connection)</label>
       <div class="mb"><button class="btn g" onclick="addSub()">Sub-dealer Banayein</button><button class="btn x" onclick="closeM()">Band</button></div>
       <p style="font-size:12px;color:#556">Sub-dealer ko sirf us ka username aur password dein, apna password kabhi na dein. Wo usi file aur usi login se apni billing kholega, sirf apne customers dekhega.</p></div>
@@ -184,8 +185,10 @@ label{font-size:12px;font-weight:700;color:#556}
       <label>Worker username</label><input id="wUser" placeholder="misal: ahmad1">
       <label>Us ka naam</label><input id="wName" placeholder="Ahmad">
       <label>Us ka password</label><input id="wPw" placeholder="password">
+      <label>Us ka mobile number (WhatsApp)</label><input id="wPhone" type="tel" placeholder="03xx-xxxxxxx">
       <label class="chk"><input type="checkbox" id="wBill"> Worker ko billing bhi dikhe (tick OFF = sirf complaint / new connection, billing nahi)</label>
-      <div class="mb"><button class="btn g" onclick="addWorker()">Worker Banayein</button><button class="btn x" onclick="closeM()">Band</button></div></div>
+      <div class="mb"><button class="btn g" onclick="addWorker()">Worker Banayein</button><button class="btn x" onclick="closeM()">Band</button></div>
+      <h3 style="margin-top:10px">Mojooda workers ke number</h3><div id="workerList" style="font-size:13px"></div></div>
 
     <div class="m" id="menuM"><button class="mx" type="button" onclick="closeM()" aria-label="Band karein" title="Band karein">✕</button><h3>Menu</h3>
       <button class="btn" onclick="openM('areaM')">🏢 Naya muhalla</button>
@@ -200,7 +203,7 @@ label{font-size:12px;font-weight:700;color:#556}
       <button class="btn billOnly" onclick="openStock()">📦 Stock record</button>
       <button class="btn billOnly" onclick="openPoles()">🗼 Pole</button>
       <button class="btn billOnly" id="munafaBtn" onclick="openMunafa()">📈 Munafa</button>
-      <button class="btn billOnly" id="workerBtn" onclick="openM('workerM')" style="display:none">👷 Worker banayein</button>
+      <button class="btn billOnly" id="workerBtn" onclick="openWorker()" style="display:none">👷 Worker banayein</button>
       <button class="btn" id="adminBtn" onclick="openAdmin()" style="display:none">👑 Admin Panel (sub-dealer banayein)</button>
       <button class="btn r" onclick="logout()">🚪 Logout</button>
       <button class="btn x" onclick="closeM()">Band</button></div>
@@ -311,13 +314,13 @@ async function openAdmin(){
     <button class="btn" style="padding:4px 8px" onclick="setSubExp('${esc(u.username)}')">Expiry set karein</button>
     <button class="btn g" style="padding:4px 8px" onclick="extendSubExp('${esc(u.username)}',30)">✅ Active karein (+30 din)</button>
     ${u.exp?`<button class="btn x" style="padding:4px 8px" onclick="clearSubExp('${esc(u.username)}')">Expiry khatam</button>`:''}</div>`:'';
-    return `<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}${u.role==='worker'?` <button class="btn" style="padding:4px 8px" onclick="toggleBill('${esc(u.username)}',${u.bill?0:1})">Billing: ${u.bill?'ON':'OFF'}</button>`:''}${expLine}${u.role==='sub'?`<label class="chk" style="padding:5px 2px"><input type="checkbox" ${poleTick.includes(u.username)?'checked':''} onchange="togglePoleTick('${esc(u.username)}',this.checked)"> 🗼 Pole dikhayein (mere pole is ko bhi nazar ayen)</label>`:''}</div>`}).join('')||'<div>Abhi koi sub-dealer nahi</div>';
+    return `<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.username)}</b> - ${esc(u.name)} (${esc(u.role)})${u.role!=='owner'?` <button class="btn r" style="padding:4px 8px" onclick="delSub('${esc(u.username)}')">Delete</button> <button class="btn" style="padding:4px 8px" onclick="bandSub('${esc(u.username)}')">Band karein</button> <button class="btn" style="padding:4px 8px" onclick="setSubPw('${esc(u.username)}')">Password badlein</button>`:''}${u.role==='worker'?` <button class="btn" style="padding:4px 8px" onclick="toggleBill('${esc(u.username)}',${u.bill?0:1})">Billing: ${u.bill?'ON':'OFF'}</button><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span>📲 WhatsApp:</span><input type="tel" id="wph_${esc(u.username)}" value="${esc(u.phone||'')}" placeholder="03xx-xxxxxxx" style="width:150px;padding:6px"><button class="btn g" style="padding:4px 8px" onclick="setWorkerPhone('${esc(u.username)}')">Number save karein</button></div>`:''}${expLine}${u.role==='sub'?`<label class="chk" style="padding:5px 2px"><input type="checkbox" ${poleTick.includes(u.username)?'checked':''} onchange="togglePoleTick('${esc(u.username)}',this.checked)"> 🗼 Pole dikhayein (mere pole is ko bhi nazar ayen)</label>`:''}</div>`}).join('')||'<div>Abhi koi sub-dealer nahi</div>';
   openM('adminM');
 }
 async function addSub(){
   const un=$('aUser').value.trim().toLowerCase(), nm=$('aFullName').value.trim(), pw=$('aPw').value, role=$('aRole').value;
   if(!un||!nm||!pw) return alert('Username, naam aur password likhein');
-  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role,bill:$('aBill').checked?1:0,exp:role==='sub'?$('aExp').value:'',hash:String(H('sisp|'+pw))})});
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role,bill:$('aBill').checked?1:0,exp:role==='sub'?$('aExp').value:'',phone:role==='worker'?$('aPhone').value.trim():'',hash:String(H('sisp|'+pw))})});
   const j=await r.json();
   if(j.ok){ alert(un+' ban gaya. Us ko ye link aur ye password dein: '+un+' / '+pw); closeM(); loadSheet(); }
   else alert('Nahi bana: '+(j.error||'error'));
@@ -756,7 +759,8 @@ function addTask(){ const type=$('tType').value,detail=$('tDetail').value.trim()
   if(curUser.role==='owner'){ myTaskIds=[...new Set([...myTaskIds,String(it.id)])].slice(-500); S('si_my_tasks',myTaskIds); }
   qItem({t:'task',...it});
   $('tDetail').value='';$('tName').value='';$('tPhone').value='';$('tArea').value='';$('tCust').value='';$('tCustSearch').value='';
-  renderTasks(true); bar(it.worker?('Kaam add ho gaya - worker '+it.worker+' ko bhej diya ✓'):'Kaam add ho gaya (worker assign nahi kiya)','#1f9d55','#fff',4000); setTimeout(()=>loadSheet(true),2500); }
+  renderTasks(true); bar(it.worker?('Kaam add ho gaya - worker '+it.worker+' ko assign kar diya ✓'):'Kaam add ho gaya (worker assign nahi kiya)','#1f9d55','#fff',4000); setTimeout(()=>loadSheet(true),2500);
+  if(it.worker)workerWa(it); }
 function taskDone(id){ const t=tasks.find(x=>x.id===id); if(!t)return;
   const note=prompt('Kaam ho gaya? Note likhein (misal: password change kar diya)',t.note||''); if(note===null)return;
   t.status='done'; t.note=note; t.doneDate=today(); S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(true); }
@@ -771,7 +775,8 @@ function delTask(id){ if(curUser.role==='worker')return alert('Worker complaint 
   bar('Delete ho gaya ✓','#1f9d55','#fff',3000); }
 function assignTask(id,un){ const t=tasks.find(x=>x.id===id); if(!t||curUser.role==='worker')return;
   t.worker=un||''; S('si_tasks',tasks); qItem({t:'task',...t}); renderTasks(true);
-  bar(un?('Kaam worker '+un+' ko de diya ✓'):'Kaam worker se wapas le liya','#1f9d55','#fff',3500); setTimeout(()=>loadSheet(true),2500); }
+  bar(un?('Kaam worker '+un+' ko de diya ✓'):'Kaam worker se wapas le liya','#1f9d55','#fff',3500); setTimeout(()=>loadSheet(true),2500);
+  if(un)workerWa(t); }
 function taskWa(id){ const t=tasks.find(x=>x.id===id); if(!t||!t.phone)return alert('Customer ka phone number nahi hai');
   let ph=t.phone.replace(/\D/g,''); if(ph[0]==='0')ph='92'+ph.slice(1);
   const msg=`Assalam-o-Alaikum ${t.custName}!\n\n${brand()}\n\nAap ki shikayat${t.no?' (No. '+t.no+')':''} hal kar di gayi hai, net check kar lein.${t.note?'\n'+t.note:''}\n\nShukriya!\n${brand()}`;
@@ -798,11 +803,34 @@ function renderTasks(force){ updateTaskBadge(); const el=$('taskBody'); if(!el)r
   if(done.length)h+=`<div class="wasArea">Ho gaya</div>`+done.map(t=>row(t,true)).join('');
   el.innerHTML=h; if(sc!==null)$('taskM').scrollTop=sc; }
 
+function openWorker(){ renderWorkerList(); openM('workerM'); }
+function renderWorkerList(){ const el=$('workerList'); if(!el)return;
+  const ws=allUsers.filter(u=>u.role==='worker'&&(curUser.role==='owner'||u.parent===curUser.u));
+  el.innerHTML=ws.map(u=>`<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(u.name)}</b> (${esc(u.username)})<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span>📲 WhatsApp:</span><input type="tel" id="wlph_${esc(u.username)}" value="${esc(u.phone||'')}" placeholder="03xx-xxxxxxx" style="width:150px;padding:6px"><button class="btn g" style="padding:4px 8px" onclick="setWorkerPhone('${esc(u.username)}','wlph_')">Number save karein</button></div></div>`).join('')||'<div style="color:#777;padding:6px">Abhi koi worker nahi</div>'; }
+async function setWorkerPhone(un,pre){ const inp=$((pre||'wph_')+un); const ph=inp?inp.value.trim():'';
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setphone',username:un,phone:ph})});
+  const j=await r.json(); if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.phone=ph; bar('Worker '+un+' ka number save ho gaya ✓','#1f9d55','#fff',3000); }
+  else alert('Number save nahi hua: '+(j.error||'error')); }
+function workerWaMsg(t){ const c=custs.find(x=>String(x.id)===String(t.custId));
+  const lbl=t.type==='complaint'?'🛠️ Nayi shikayat':t.type==='new'?'🆕 New connection':'🧰 Naya kaam';
+  let msg=lbl+(t.no?' No. '+t.no:'')+' aa gayi hai\n\nCustomer: '+t.custName;
+  if(t.area)msg+='\nMuhalla: '+t.area;
+  if(t.phone)msg+='\nCustomer phone: '+t.phone;
+  if(t.detail)msg+='\nMasla / kaam: '+t.detail;
+  if(c&&c.pole)msg+='\nPole: '+c.pole;
+  if(c&&c.loc)msg+='\nLocation: '+(String(c.loc).startsWith('http')?c.loc:'https://maps.google.com/?q='+c.loc);
+  msg+='\n\nPanel khol kar hal shuru kar dein, ho jaye to wahan tick kar dein.\n'+brand();
+  return msg; }
+function workerWa(t){ const u=allUsers.find(x=>x.username===t.worker);
+  let ph=String((u&&u.phone)||'').replace(/\D/g,'');
+  if(!ph){ alert('Worker '+(u?u.name:t.worker)+' ka mobile number nahi dala hua, is liye WhatsApp message nahi gaya.\n\nComplaint save ho gayi hai. Pehle Menu > Worker banayein mein us worker ka number dal kar save karein, phir complaint par worker dobara chunein to message chala jayega.'); return false; }
+  if(ph[0]==='0')ph='92'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(workerWaMsg(t)),'_blank'); return true; }
 async function addWorker(){ const un=$('wUser').value.trim().toLowerCase(),nm=$('wName').value.trim(),pw=$('wPw').value;
   if(!un||!nm||!pw)return alert('Username, naam aur password likhein');
-  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role:'worker',bill:$('wBill').checked?1:0,hash:String(H('sisp|'+pw))})});
+  const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'adduser',username:un,name:nm,role:'worker',bill:$('wBill').checked?1:0,phone:$('wPhone').value.trim(),hash:String(H('sisp|'+pw))})});
   const j=await r.json();
-  if(j.ok){ if(!allUsers.some(u=>u.username===un))allUsers.push({username:un,role:'worker',parent:curUser.role==='sub'?curUser.u:'owner',name:nm,bill:$('wBill').checked?1:0,exp:''}); fillTaskForm(); alert('Worker ban gaya. Us ko ye dein: '+un+' / '+pw+($('wBill').checked?' (billing dikhegi)':' (sirf complaint/new connection dikhega)')+'\n\nKaam dene ke liye Roz ka kaam mein shikayat par "Worker ko dein" mein is worker ko chunein.'); closeM(); loadSheet(); }
+  if(j.ok){ if(!allUsers.some(u=>u.username===un))allUsers.push({username:un,role:'worker',parent:curUser.role==='sub'?curUser.u:'owner',name:nm,bill:$('wBill').checked?1:0,exp:'',phone:$('wPhone').value.trim()}); fillTaskForm(); alert('Worker ban gaya. Us ko ye dein: '+un+' / '+pw+($('wBill').checked?' (billing dikhegi)':' (sirf complaint/new connection dikhega)')+'\n\nKaam dene ke liye Roz ka kaam mein shikayat par "Worker ko dein" mein is worker ko chunein.'); closeM(); loadSheet(); }
   else alert('Nahi bana: '+(j.error==='exists'?'ye username pehle se hai':j.error||'error')); }
 async function toggleBill(un,bill){ const r=await fetch(U(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:curUser.u,k:curKey,act:'setbill',username:un,bill})});
   const j=await r.json(); if(j.ok){ const u=allUsers.find(x=>x.username===un); if(u)u.bill=bill; openAdmin(); } else alert('Nahi hua: '+(j.error||'error')); }
