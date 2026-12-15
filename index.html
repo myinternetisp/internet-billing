@@ -819,12 +819,12 @@ function renderTasks(force){ updateTaskBadge(); const el=$('taskBody'); if(!el)r
   }
   const vis=tasks.filter(taskVis); const open=vis.filter(t=>t.status!=='done'), done=vis.filter(t=>t.status==='done').slice(-15).reverse();
   const row=(t,isDone)=>`<div class="taskRow">${t.type==='complaint'?'🛠️ Shikayat':t.type==='new'?'🆕 New connection':'🧰 Kaam'}${t.no?' <b>No. '+t.no+'</b>':''} - <b>${esc(t.custName)}</b>${t.area?' | '+esc(t.area):''}${t.phone?' | '+esc(t.phone):''}
-    ${t.detail?'<br>'+esc(t.detail):''}${t.own&&t.own!==curUser.scope?'<br><small>Panel: '+esc(t.own)+'</small>':''}${t.worker?'<br><small>Worker: '+esc(t.worker)+'</small>':''}${t.note?'<br><small>Note: '+esc(t.note)+'</small>':''}
+    ${t.detail?'<br>'+esc(t.detail):''}${t.own&&t.own!==curUser.scope?'<br><small>Panel: '+(String(t.own).toLowerCase()==='owner'?'Malik (Owner)':esc(t.own))+'</small>':''}${t.worker?'<br><small>Worker: '+esc(t.worker)+'</small>':''}${t.note?'<br><small>Note: '+esc(t.note)+'</small>':''}
     <br>${isDone?`<span style="color:#1f9d55;font-weight:700">✓ Ho gaya ${t.doneDate?fd(t.doneDate):''}</span>
       ${t.type==='complaint'?`<button class="btn g" style="padding:5px 9px;flex:none" onclick="taskWa('${t.id}')">📲 Jawab bhejein</button> `:''}<button class="btn" style="padding:5px 9px;flex:none" onclick="taskReopen('${t.id}')">Dobara kholein</button>`
     :`<button class="btn g" style="padding:6px 12px;flex:none" onclick="taskDone('${t.id}')">✓ Kaam ho gaya</button>`}
     <button class="btn" style="padding:5px 9px;flex:none" onclick="groupWa('${t.id}')">👥 Group mein bhejein</button>
-    ${curUser.role!=='worker'?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}
+    ${curUser.role!=='worker'&&(curUser.role==='owner'||(t.own||curUser.scope)===curUser.scope)?`<button class="btn r" style="padding:5px 9px;flex:none" onclick="delTask('${t.id}')">🗑️ Delete</button>`:''}
     ${!isDone&&curUser.role!=='worker'?`<br><label style="font-size:12px;color:#556">Worker ko dein:</label> <select onchange="assignTask('${t.id}',this.value)" style="max-width:220px">${workerOpts(t.worker||'')}</select>`:''}</div>`;
   h+=`<div class="wasArea">Baqi kaam - ${open.length}</div>`+(open.map(t=>row(t,false)).join('')||'<div style="color:#777;padding:8px">Koi baqi kaam nahi 🎉</div>');
   if(done.length)h+=`<div class="wasArea">Ho gaya</div>`+done.map(t=>row(t,true)).join('');
@@ -883,7 +883,7 @@ async function loadSheet(silent){
     j.pays.forEach(p=>{const id=p.key.split('_')[1];if(ids.has(+id)&&+p.paid>0)pays[p.key]={paid:+p.paid,bill:+p.bill||0,date:String(p.date||''),worker:String(p.worker||''),ext:(oldp[p.key]||{}).ext,extn:(oldp[p.key]||{}).extn}});
     if(j.exps) exps=j.exps.filter(e=>curUser.role==='owner'||String(e.worker||'')===curUser.scope).map(e=>({id:String(e.id),date:String(e.date||''),what:String(e.what),amt:+e.amt||0,worker:String(e.worker||'')})); S('si_exp',exps);
     if(j.stock)stocks=j.stock; if(j.poles)poles=j.poles; if(j.rates)rates=j.rates;
-    if(j.tasks){ const sig=j.tasks.map(t=>t.id+':'+t.status+':'+(t.note||'')).join('|');
+    if(j.tasks){ const sig=j.tasks.map(t=>t.id+':'+t.status+':'+(t.note||'')+':'+(t.worker||'')+':'+(t.own||'')).join('|');
       if(taskSig&&sig!==taskSig)bar('🔔 Kaam update hua hai - Roz ka kaam dekhein','#1f9d55','#fff',5000);
       taskSig=sig; tasks=j.tasks; }
     S('si_stock',stocks);S('si_poles',poles);S('si_tasks',tasks);S('si_rates',rates);
