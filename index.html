@@ -257,6 +257,7 @@ function applyNotice(t){ if(t!==undefined){noticeTxt=String(t||'');S('si_notice'
 // pure helpers (testable)
 function matchNames(list,t){t=String(t||'').trim().toLowerCase();if(!t)return[];return list.filter(c=>c.name.toLowerCase().includes(t)).sort((a,b)=>{const pa=a.name.toLowerCase().startsWith(t)?0:1,pb=b.name.toLowerCase().startsWith(t)?0:1;return pa-pb||a.name.localeCompare(b.name)}).slice(0,8)}
 function dupFind(list,name){const n=String(name||'').trim().toLowerCase();return n?list.find(c=>c.name.trim().toLowerCase()===n):undefined}
+function byExp(a,b){const ea=String(a.exp||''),eb=String(b.exp||'');if(!ea&&!eb)return String(a.name||'').localeCompare(String(b.name||''));if(!ea)return 1;if(!eb)return -1;return ea<eb?-1:ea>eb?1:String(a.name||'').localeCompare(String(b.name||''))}
 function wasGroup(rows){const g={};rows.forEach(r=>{const a=r.area||'Baqi';(g[a]=g[a]||[]).push(r)});return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(a=>({area:a,rows:g[a].sort((x,y)=>x.name.localeCompare(y.name)),sub:g[a].reduce((s,r)=>s+r.rem,0)}))}
 function sugg(){const el=$('sugg'),t=$('search').value;const o=$('ownF').value;const vis=custs.filter(c=>curUser.role!=='owner'||o==='All'||(c.own||'owner')===o);const ms=matchNames(vis,t);if(!ms.length||ms.length===1&&ms[0].name.toLowerCase()===t.trim().toLowerCase()){el.style.display='none';return}el.innerHTML=ms.map(c=>`<button type="button" onclick="pickSugg(${c.id})"><b>${esc(c.name)}</b> <span style="color:#556">${esc(c.area)} | Rs. ${c.bill}</span></button>`).join('');el.style.display='block'}
 function pickSugg(id){const c=custs.find(x=>x.id===id);if(!c)return;$('search').value=c.name;$('sugg').style.display='none';render()}
@@ -394,7 +395,7 @@ function init(){
   document.body.classList.toggle('lineOnly',curUser.role==='worker'&&!curUser.bill);
   keepAwake();
   if(liveTimer)clearInterval(liveTimer);
-  liveTimer=setInterval(()=>{ if(document.visibilityState==='visible') loadSheet(true); },10000);
+  liveTimer=setInterval(()=>{ if(document.visibilityState==='visible') loadSheet(true); },18000);
   document.querySelectorAll('.ownerOnly').forEach(b=>b.style.display=curUser.role==='owner'?'block':'none');
   const ps=paySet(); $('sComp').value=ps.comp||''; $('sName').value=curUser.name||''; $('sJazz').value=ps.jazz; $('sEasy').value=ps.easy; $('sBankName').value=ps.bankName; $('sBank').value=ps.bank; $('sIban').value=ps.iban; $('sTitle').value=ps.title;
   applyBrand(); applyNotice(); applySubExp(); $('sNoticeW').style.display=curUser.role==='owner'?'block':'none'; $('sNotice').value=noticeTxt;
@@ -440,7 +441,7 @@ function render(){
   fillAreas(); fillOwn(); fillExpF();
   const m=$('month').value,t=$('search').value.toLowerCase(),a=$('areaF').value,f=$('statF').value,o=$('ownF').value;
   let h='',n=0,tot=0,col=0,exN=0,cnt={Paid:0,Partial:0,Unpaid:0};
-  custs.forEach(c=>{
+  custs.slice().sort(byExp).forEach(c=>{
     if(curUser.role==='owner'&&o!=='All'&&(c.own||'owner')!==o)return;
     const exp=c.status!=='Band'&&!!c.exp&&c.exp<today();if(exp)exN++;
     if(c.since&&c.since>m&&f!=='Expired')return;
@@ -458,7 +459,7 @@ function render(){
   $('dPr').style.width=(tot?col/tot*100:0)+'%';
   $('dCnt').textContent=`Paid ${cnt.Paid} | Partial ${cnt.Partial} | Unpaid ${cnt.Unpaid} | Expired ${exN}`+(q.length?` | Sync baqaya: ${q.length}`:'');
   const t2=new Date(); t2.setDate(t2.getDate()+2);
-  const soon=custs.filter(c=>(curUser.role!=='owner'||o==='All'||(c.own||'owner')===o)&&c.status!=='Band'&&c.exp&&c.exp>=today()&&c.exp<=t2.getFullYear()+'-'+p2(t2.getMonth()+1)+'-'+p2(t2.getDate()));
+  const soon=custs.filter(c=>(curUser.role!=='owner'||o==='All'||(c.own||'owner')===o)&&c.status!=='Band'&&c.exp&&c.exp>=today()&&c.exp<=t2.getFullYear()+'-'+p2(t2.getMonth()+1)+'-'+p2(t2.getDate())).sort(byExp);
   $('expSoonBox').style.display=soon.length?'block':'none';
   $('expSoonList').innerHTML=soon.map(c=>`<div style="padding:6px 0;border-top:1px solid #e3e8ef"><b>${esc(c.name)}</b> | ${esc(c.area)} | Rs. ${c.bill} | Expire: ${fd(c.exp)}</div>`).join('');
   const ef=$('expF').value, showExps=curUser.role==='owner'&&ef&&ef!=='All'?exps.filter(e=>String(e.worker||'')===ef):exps;
